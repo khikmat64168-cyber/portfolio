@@ -1,15 +1,6 @@
 {
   "$comment": "Every image slot used by the website and the deck. Save a file at `file` (any of .png/.jpg/.jpeg/.webp with the same base name) and rebuild. `source` records where a supplied image came from.",
   "assets": {
-    "profile-portrait": {
-      "group": "Profile",
-      "file": "assets/profile/portrait.jpg",
-      "ratio": "4:5",
-      "label": "[ADD PORTRAIT — 4:5, natural light, shoulders up]",
-      "usage": "Website hero; deck cover and contact slides",
-      "source": "resume3/photo.jpg, supplied by the user (2026-12-07).",
-      "alt": "Portrait of Khikmat Khamdamov"
-    },
     "oasis-homepage": {
       "group": "01 Oasis Space",
       "file": "assets/projects/oasis-space/homepage.jpg",

@@ -1,5 +1,5 @@
 {
-  "$comment": "Personal profile. Values in [BRACKETS] are placeholders: draft mode shows them as labelled slots, publish mode hides them. Updated 2026-12-07 from resume3 and Portfolio3; academic background beyond the M.S. is left out on purpose (user decision).",
+  "$comment": "Personal profile. Values in [BRACKETS] are placeholders: draft mode shows them as labelled slots, publish mode hides them. Updated 2026-12-07 from resume3 and Portfolio3; no portrait (user decision 2026-12-07); academic background beyond the M.S. is left out on purpose (user decision).",
   "site": {
     "mode": "publish",
     "$modeComment": "draft = show labelled placeholders for missing images/text. publish = hide them.",
@@ -27,13 +27,83 @@
     "Make it smart.",
     "Keep it secure."
   ],
-  "intro": "I build complete software products, add AI that stays inside clear limits, and secure what I ship: from a live marketplace with a guarded AI assistant to a live network threat-detection console.",
-  "about": [
-    "I am a full-stack, AI and cybersecurity developer. I build complete products rather than isolated pieces of code: the data model, the API, the interface and the deployment. My main stack is TypeScript, Next.js, NestJS and MongoDB, with Python for AI and security tooling.",
-    "In AI I work on two fronts. LLM features with guardrails: a marketplace assistant that answers through read-only tools, and a traffic-rules assistant that shows the official text with its source. And computer vision: apple detection on drone images, pose analysis that never stores a face, and road-damage mapping from taxi dashcams.",
-    "In security I build detection and I design for defence: a live LAN threat-detection console for ARP and DNS spoofing, MAC flooding and TLS problems, server-side roles and ownership checks in every API, and regular practice on PortSwigger, Hack The Box and Dreamhack."
+  "coverTitle": [
+    "Full-Stack, AI &",
+    "Cybersecurity",
+    "Developer."
   ],
-  "aboutHeadline": "Products end to end, with AI and security built in.",
+  "intro": "I build complete software products, add AI that stays inside clear limits, and secure what I ship: from a live marketplace with a guarded AI assistant to a live network threat-detection console.",
+  "areas": [
+    [
+      "Software",
+      "Products, end to end",
+      "TypeScript · Next.js · NestJS · GraphQL · MongoDB"
+    ],
+    [
+      "AI",
+      "LLM features and computer vision",
+      "Guarded assistants · YOLO detection · pose analysis"
+    ],
+    [
+      "Cybersecurity",
+      "Detection and secure design",
+      "LAN threat detection · access control · web security"
+    ]
+  ],
+  "openTo": {
+    "label": "Open to",
+    "value": "Full-stack, software, AI and security engineering roles",
+    "detail": "Seongnam-si, South Korea · English · Korean · Russian"
+  },
+  "tiles": [
+    [
+      "k",
+      "3",
+      "products live: Oasis Space, Woody and the NST console"
+    ],
+    [
+      "w",
+      "61",
+      "tests on the Oasis AI assistant"
+    ],
+    [
+      "w",
+      "0.712",
+      "mAP50 on an orchard plot the detector never saw"
+    ],
+    [
+      "b",
+      "3",
+      "languages: English, Korean, Russian"
+    ]
+  ],
+  "about": [
+    "I am a full-stack, AI and cybersecurity developer. I build complete products rather than isolated pieces of code: **the data model, the API, the interface and the deployment**. My main stack is **TypeScript, Next.js, NestJS and MongoDB**, with **Python** for AI and security tooling.",
+    "In AI I work on two fronts. **LLM features with guardrails**: a marketplace assistant that answers through read-only tools, and a traffic-rules assistant that shows the official text with its source. And **computer vision**: apple detection on drone images, pose analysis that never stores a face, and road-damage mapping from taxi dashcams.",
+    "In security I build detection and I design for defence: a **live LAN threat-detection console** for ARP and DNS spoofing, MAC flooding and TLS problems, **server-side roles and ownership checks** in every API, and regular practice on PortSwigger, Hack The Box and Dreamhack (**134 challenges solved**)."
+  ],
+  "aboutAreas": [
+    [
+      "Software",
+      "Marketplace, e-commerce and tooling, from schema to deployment.",
+      "Oasis Space · Woody"
+    ],
+    [
+      "AI",
+      "Assistants that stay inside their limits; vision models measured before they ship.",
+      "Oasis assistant · AgroVision AI · ClassVision AI · YHQ Assistant · RoadVision AI"
+    ],
+    [
+      "Cybersecurity",
+      "Network threat detection, secure authentication and access control.",
+      "Network Security Toolkit · PQ-HE · DevSecOps Pipeline"
+    ]
+  ],
+  "aboutHeadline": [
+    "Build it. Make it smart.",
+    "Keep it ",
+    "secure."
+  ],
   "facts": [
     {
       "label": "Study",
@@ -69,7 +139,6 @@
     "Document",
     "Improve"
   ],
-  "portrait": "profile-portrait",
   "contact": {
     "email": {
       "label": "Email",
@@ -181,5 +250,78 @@
       "text": "Research a problem, implement it, test it, document it and keep improving it."
     }
   ],
-  "nick": "Matt"
+  "nick": "Matt",
+  "ctf": {
+    "$comment": "Read from the public Dreamhack profile on 2026-12-03 (same data as Portfolio3/src/ctf.mjs). Numbers change with every solve: re-read before updating.",
+    "title": "CTF & wargame results",
+    "note": "Dreamhack · as of 3 December 2026",
+    "link": {
+      "label": "dreamhack.io · MATT01",
+      "href": "https://dreamhack.io/users/97435/wargame"
+    },
+    "solvedLink": {
+      "label": "All 134 solved",
+      "href": "https://dreamhack.io/users/97435/wargame?scope=solved"
+    },
+    "tiles": [
+      [
+        "k",
+        "134",
+        "challenges solved"
+      ],
+      [
+        "w",
+        "#325",
+        "rank in cryptography"
+      ],
+      [
+        "w",
+        "#999",
+        "rank in web hacking"
+      ],
+      [
+        "b",
+        "37",
+        "solved at Gold (9) and Silver (28) level"
+      ]
+    ],
+    "rows": [
+      [
+        "Web Hacking",
+        "46",
+        "1,357",
+        "#999"
+      ],
+      [
+        "Cryptography",
+        "43",
+        "918",
+        "#325"
+      ],
+      [
+        "Reverse Engineering",
+        "30",
+        "556",
+        "#1072"
+      ],
+      [
+        "System Hacking",
+        "7",
+        "138",
+        "#3905"
+      ],
+      [
+        "Misc, forensics, Web3, cloud",
+        "8",
+        "159",
+        "#2576"
+      ]
+    ],
+    "event": [
+      "CTF",
+      "Dreamhack CTF Season 8, Round #5 (All-Round)",
+      "Took part, 30–31 May 2026"
+    ],
+    "caption": "The profile’s ranked total of 126 counts the four ranked categories; 8 more are in other categories."
+  }
 }

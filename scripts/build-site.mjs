@@ -13,7 +13,7 @@ const DIST = path.join(ROOT, 'portfolio-website/dist');
 
 // ---------------------------------------------------------------- helpers
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const md = (s = '') => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const md = (s = '') => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const isPh = (s) => typeof s === 'string' && /^\s*\[[^\]]+\]\s*$/.test(s);
 const cls = (...c) => c.filter(Boolean).join(' ');
 const shown = (s) => Boolean(s) && (DRAFT || !isPh(s));
@@ -66,10 +66,11 @@ const projectHref = (p, base) => `${base}projects/${p.id}/`;
 
 // ---------------------------------------------------------------- page shell
 function nav(base, current) {
-  const links = [['About', `${base}#about`], ['Skills', `${base}#skills`], ['Projects', `${base}#work`], ['Contact', `${base}#contact`]];
+  const links = [['About', `${base}#about`], ['Skills', `${base}#skills`], ['CTF', `${base}#ctf`], ['Projects', `${base}#work`], ['Contact', `${base}#contact`]];
+  const initials = profile.name.split(' ').map((w) => w[0]).join('').slice(0, 2);
   return `<header class="nav" data-nav>
   <div class="nav__inner wrap">
-    <a class="nav__mark" href="${base}" aria-label="${esc(profile.name)} — home">${esc(profile.name)}</a>
+    <a class="nav__brand" href="${base}" aria-label="${esc(profile.name)} — home"><span class="mark" aria-hidden="true">${esc(initials)}</span><span class="nav__brandtext">${esc(profile.name)}<span class="nav__year"> · Portfolio ${profile.site.year}</span></span></a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
       <span class="nav__toggle-label">Menu</span><span class="nav__toggle-bars" aria-hidden="true"></span>
     </button>
@@ -85,7 +86,7 @@ function footer(base) {
   <div class="wrap footer__inner">
     <p>© ${profile.site.year} ${esc(profile.name)}</p>
     <nav aria-label="Footer">
-      <a href="${base}#about">About</a><a href="${base}#skills">Skills</a><a href="${base}#work">Projects</a><a href="${base}#contact">Contact</a><a href="https://github.com/khikmat64168-cyber/portfolio" target="_blank" rel="noopener">Source on GitHub</a>
+      <a href="${base}#about">About</a><a href="${base}#skills">Skills</a><a href="${base}#ctf">CTF</a><a href="${base}#work">Projects</a><a href="${base}#contact">Contact</a><a href="https://github.com/khikmat64168-cyber/portfolio" target="_blank" rel="noopener">Source on GitHub</a>
     </nav>
     <p class="footer__focus">${profile.focusLine.map(esc).join(' · ')}</p>
   </div>
@@ -123,7 +124,7 @@ ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ''}` : '';
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="author" content="${esc(profile.name)}">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="${tokens.color.ground}">
 ${DRAFT ? '<meta name="robots" content="noindex">' : robots ? `<meta name="robots" content="${robots}">` : ''}
 ${social}
@@ -157,125 +158,178 @@ function contactList(className = '') {
   }).join('')}</ul>`;
 }
 
-function socialRow() {
-  const items = ['github', 'linkedin', 'dreamhack', 'email'].map((k) => profile.contact[k]);
-  const live = items.filter((c) => c && c.href);
-  if (!live.length) {
-    return DRAFT ? `<p class="hero__social"><span class="ph">[ADD GITHUB, LINKEDIN AND EMAIL LINKS]</span></p>` : '';
-  }
-  return `<p class="hero__social">${live.map((c) => `<a href="${esc(c.href)}"${c.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(c.label)}</a>`).join('')}</p>`;
+/** Number tiles, as in Portfolio 3: k = indigo with a coral number, w = white card, b = violet. */
+function tiles(list, className = '') {
+  return `<dl class="${cls('tiles', className)}">${list.map(([k, v, l]) => `<div class="tile tile--${k}"><dt>${esc(v)}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl>`;
 }
 
-/** Work-row thumbnail: the hero image, or a typographic tile when a project has no real screenshot. */
+const liveLink = (p) => (p.links || []).find((l) => l.href && /live/i.test(l.label));
+const host = (href) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+/** Availability pill: green for something people can use now, outlined for local projects. */
+function availPill(p) {
+  if (liveLink(p)) return '<span class="pill pill--live">Live</span>';
+  const a = p.availability || '';
+  const label = /prototype/i.test(a) ? 'Working prototype' : a.split(' · ').filter((x) => !/private/i.test(x)).join(' · ').replace(/runs locally/, 'local');
+  return `<span class="${cls('pill', /prototype/i.test(a) ? 'pill--live' : 'pill--local')}">${esc(label || 'Local')}</span>`;
+}
+
+/** Project card thumbnail: the hero image, or a typographic panel when a project has no real screenshot. */
 function thumb(p) {
-  const img = p.heroImage ? figure(p.heroImage, { sizes: '240px', className: 'shot--thumb' }) : '';
+  const img = p.heroImage ? figure(p.heroImage, { sizes: '(min-width: 1100px) 33vw, 100vw', className: 'shot--thumb' }) : '';
   if (img) return img.replace(/<a class="shot__frame"[^>]*>/, '<span class="shot__frame">').replace('</a>', '</span>');
-  return `<span class="work__tile" aria-hidden="true"><span>${esc(p.number)}</span>${esc(p.category.split(' · ')[0])}</span>`;
+  return `<span class="card__panel" aria-hidden="true"><span>${esc(p.number)}</span>${esc(p.category.split(' · ').slice(-1)[0])}</span>`;
 }
 
 function home() {
   const base = '';
   const study = profile.facts.find((f) => f.label === 'Study');
-  const built = projects.filter((p) => ['implemented', 'in-progress'].includes(p.status)).length;
+  const contact = profile.contact;
+  const ext = (h) => (h.startsWith('http') ? ' target="_blank" rel="noopener"' : '');
 
-  const hero = `<section class="hero" aria-labelledby="hero-title">
-  <div class="hero__portrait">${figure(profile.portrait, { eager: true, sizes: '(min-width: 1024px) 45vw, 100vw', className: 'shot--portrait' })}</div>
-  <div class="hero__copy">
-    <h1 class="hero__title" id="hero-title">${profile.headline.map((l) => `<span class="line"><span>${esc(l)}</span></span>`).join('')}</h1>
-    <div class="hero__who">
-      <p class="hero__name">${esc(profile.name)}</p>
-      <p class="hero__roles">${profile.roles.map(esc).join('<span aria-hidden="true"> · </span>')}</p>
-    </div>
+  const [t1, t2, t3] = profile.coverTitle;
+  const hero = `<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero__main">
+    <h1 class="hero__title" id="hero-title"><span class="line"><span>${esc(t1)}</span></span><span class="line"><span>${esc(t2)}</span></span><span class="line line--accent"><span>${esc(t3)}</span></span></h1>
+    <p class="hero__name">${esc(profile.name)} <span>(${esc(profile.nick)})</span></p>
     <p class="hero__intro">${md(profile.intro)}</p>
     <div class="hero__actions">
       <a class="btn btn--primary" href="#work">Explore my work</a>
       <a class="btn btn--ghost" href="#contact">Contact me</a>
     </div>
-    ${socialRow()}
-    <div class="hero__meta">
-      <span>${profile.focusLine.map(esc).join(' · ')}</span>
-      <span>${esc(study.value)} — ${esc(study.detail)}</span>
-    </div>
+    <ol class="areas">
+      ${profile.areas.map(([k, h, d], i) => `<li class="card card--hi"><span class="label">${String(i + 1).padStart(2, '0')} · ${esc(k)}</span><h2>${esc(h)}</h2><p>${esc(d)}</p></li>`).join('\n      ')}
+    </ol>
   </div>
-  <a class="hero__scroll" href="#about"><span>Scroll</span><i aria-hidden="true"></i></a>
+  <aside class="hero__side" aria-label="At a glance">
+    ${tiles(profile.tiles, 'tiles--2')}
+    <div class="open">
+      <span class="label">${esc(profile.openTo.label)}</span>
+      <b>${esc(profile.openTo.value)}</b>
+      <span>${esc(profile.openTo.detail)}</span>
+    </div>
+    <p class="hero__social">${['github', 'linkedin', 'dreamhack', 'email'].map((k) => contact[k]).filter((c) => c && c.href).map((c) => `<a href="${esc(c.href)}"${ext(c.href)}>${esc(c.label)}</a>`).join('')}</p>
+  </aside>
 </section>`;
 
-  const about = `<section class="section about wrap" id="about" aria-labelledby="about-title">
-  <div class="about__text">
-    <h2 class="h2" id="about-title">${esc(profile.aboutHeadline)}</h2>
-    ${profile.about.map((p) => `<p>${md(p)}</p>`).join('\n    ')}
-  </div>
-  <div class="about__side">
-    <dl class="facts">
-      ${profile.facts.filter((f) => shown(f.value)).map((f) => `<div class="facts__row"><dt>${esc(f.label)}</dt><dd><span class="facts__value">${t(f.value)}</span>${f.detail && shown(f.detail) ? `<span class="facts__detail">${t(f.detail)}</span>` : ''}${f.extra ? `<span class="facts__detail">${t(f.extra)}</span>` : ''}</dd></div>`).join('\n      ')}
-    </dl>
-    <div class="loop">
-      <h3 class="loop__title">How I learn</h3>
-      <ol class="loop__steps">${profile.learningLoop.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+  const [h1, h2, h3] = profile.aboutHeadline;
+  const ids = [
+    ['Full name', `${profile.name} (${profile.nick})`],
+    ['Based in', 'Seongnam-si, South Korea'],
+    ['Study', `${study.value}, ${study.detail.replace(', South Korea', '')}`],
+    ['GitHub', contact.github.value.replace('github.com/', ''), contact.github.href],
+    ['LinkedIn', contact.linkedin.value, contact.linkedin.href],
+    ['Dreamhack', contact.dreamhack.value, contact.dreamhack.href],
+  ];
+  const about = `<section class="section wrap" id="about" aria-labelledby="about-title">
+  <span class="eyebrow">About me</span>
+  <div class="about">
+    <div class="about__text">
+      <h2 class="h2" id="about-title">${esc(h1)}<br>${esc(h2)}<em>${esc(h3)}</em></h2>
+      ${profile.about.map((p) => `<p>${md(p)}</p>`).join('\n      ')}
+      <dl class="ids">${ids.map(([k, v, h]) => `<div class="card"><dt class="label">${esc(k)}</dt><dd>${h ? `<a href="${esc(h)}"${ext(h)}>${esc(v)}</a>` : esc(v)}</dd></div>`).join('')}</dl>
+    </div>
+    <div class="about__side card">
+      <h3 class="label">Three areas, one build</h3>
+      ${profile.aboutAreas.map(([k, d, e]) => `<div class="area"><h4>${esc(k)}</h4><p>${esc(d)}</p><code>${esc(e)}</code></div>`).join('\n      ')}
+      <div class="area area--loop"><h3 class="label">How I work</h3><ol class="loop">${profile.learningLoop.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
     </div>
   </div>
 </section>`;
 
-  const skills = `<section class="section skills wrap" id="skills" aria-labelledby="skills-title">
+  const skills = `<section class="section wrap" id="skills" aria-labelledby="skills-title">
+  <span class="eyebrow">Skills</span>
   <div class="section__head">
     <h2 class="h2" id="skills-title">What I work with</h2>
     <p class="section__note">Each group names where it shows up in the projects.</p>
   </div>
-  <div class="skills__grid">
-    ${profile.skills.map((g) => `<article class="skill">
-      <h3>${esc(g.group)}</h3>
-      <ul>${g.items.filter(shown).map((i) => `<li>${t(i)}</li>`).join('')}</ul>
-      <p class="skill__evidence"><span>Evidence</span> ${esc(g.evidence)}</p>
+  <div class="skills">
+    ${profile.skills.map((g) => `<article class="card card--top">
+      <h3 class="label">${esc(g.group)}</h3>
+      <ul class="chips chips--col">${g.items.filter(shown).map((i) => `<li>${t(i)}</li>`).join('')}</ul>
+      <p class="evidence"><span class="label">Evidence</span>${esc(g.evidence)}</p>
     </article>`).join('\n    ')}
   </div>
 </section>`;
 
-  const row = (p) => `<li class="work__row accent-${p.id}">
-      <a class="work__link" href="${projectHref(p, base)}">
-        <span class="work__num">${esc(p.number)}</span>
-        <span class="work__name"><span class="work__title">${esc(p.title)}</span><span class="work__sub">${esc(p.subtitle)}</span></span>
-        <span class="work__stack">${esc(stackItems(p).filter((x) => !isPh(x)).slice(0, 6).join(' · '))}${p.availability ? `<span class="work__avail">${esc(p.availability)}</span>` : ''}</span>
-        <span class="work__thumb">${thumb(p)}</span>
-      </a>
+  const c = profile.ctf;
+  const ctf = c ? `<section class="section wrap" id="ctf" aria-labelledby="ctf-title">
+  <span class="eyebrow">CTF &amp; wargame</span>
+  <div class="section__head">
+    <h2 class="h2" id="ctf-title">${esc(c.title)}</h2>
+    <p class="section__note"><span class="mono">${esc(c.note)}</span> <a class="ext" href="${esc(c.link.href)}" target="_blank" rel="noopener">${esc(c.link.label)}</a></p>
+  </div>
+  <div class="ctf">
+    ${tiles(c.tiles, 'tiles--4')}
+    <div class="card ctf__table">
+      <table>
+        <caption class="visually-hidden">Dreamhack results by category</caption>
+        <thead><tr><th scope="col">Category</th><th scope="col">Solved</th><th scope="col">Points</th><th scope="col">Rank</th></tr></thead>
+        <tbody>${c.rows.map(([k, n, pts, r]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(n)}</td><td>${esc(pts)}</td><td>${esc(r)}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="muted small">${esc(c.caption)}</p>
+    </div>
+    <div class="card ctf__event">
+      <span class="label">${esc(c.event[0])}</span>
+      <h3>${esc(c.event[1])}</h3>
+      <p>${esc(c.event[2])}</p>
+      <a class="link-arrow" href="${esc(c.solvedLink.href)}" target="_blank" rel="noopener">${esc(c.solvedLink.label)}</a>
+    </div>
+  </div>
+</section>` : '';
+
+  const card = (p) => {
+    const live = liveLink(p);
+    return `<li class="${cls('pcard', p.theme === 'dark' && 'pcard--dark', (p.group || 'product') === 'product' ? 'pcard--prod' : 'pcard--ai')}">
+      <div class="pcard__thumb">${thumb(p)}</div>
+      <div class="pcard__body">
+        <span class="label">${esc(p.number)} · ${(p.group || 'product') === 'product' ? 'Product' : 'AI project'}</span>
+        <h3><a class="pcard__link" href="${projectHref(p, base)}">${esc(p.title)}</a></h3>
+        <p>${esc(p.subtitle)}</p>
+      </div>
+      <div class="pcard__foot">${availPill(p)}${live ? `<a class="pcard__url" href="${esc(live.href)}" target="_blank" rel="noopener">${esc(host(live.href))}</a>` : '<span class="pcard__more" aria-hidden="true">Case study →</span>'}</div>
     </li>`;
+  };
   const groups = [['product', 'Products'], ['ai', 'AI projects']]
-    .map(([g, label]) => [label, projects.filter((p) => (p.group || 'product') === g)])
-    .filter(([, list]) => list.length);
-  const work = `<section class="section work wrap" id="work" aria-labelledby="work-title">
+    .map(([g, label]) => [g, label, projects.filter((p) => (p.group || 'product') === g)])
+    .filter(([, , list]) => list.length);
+  const work = `<section class="section wrap" id="work" aria-labelledby="work-title">
+  <span class="eyebrow">Projects</span>
   <div class="section__head">
     <h2 class="h2" id="work-title">Selected work</h2>
-    <p class="section__note">Three live products, then four AI projects.</p>
+    <p class="section__note">Three live products, then four AI projects. Each card opens a case study.</p>
   </div>
-  ${groups.map(([label, list]) => `<h3 class="work__group">${esc(label)}</h3>
-  <ol class="work__list">
-    ${list.map(row).join('\n    ')}
+  ${groups.map(([g, label, list]) => `<h3 class="work__group">${esc(label)}</h3>
+  <ol class="${cls('work', `work--${g}`)}">
+    ${list.map(card).join('\n    ')}
   </ol>`).join('\n  ')}
 </section>`;
 
-  const approach = `<section class="section approach wrap" id="approach" aria-labelledby="approach-title">
-  <div class="approach__main">
-    <h2 class="h2" id="approach-title">How I work</h2>
-    <div class="approach__grid">
-      ${profile.approach.map((a) => `<article><h3>${esc(a.title)}</h3><p>${md(a.text)}</p></article>`).join('\n      ')}
-    </div>
-  </div>
+  const approach = `<section class="section wrap" id="approach" aria-labelledby="approach-title">
+  <span class="eyebrow">Approach</span>
+  <div class="section__head"><h2 class="h2" id="approach-title">How I work</h2></div>
+  <ol class="lessons lessons--4">
+    ${profile.approach.map((a, i) => `<li class="card"><span class="num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(a.title)}</h3><p>${md(a.text)}</p></li>`).join('\n    ')}
+  </ol>
 </section>`;
 
-  const email = profile.contact.email;
-  const contact = `<section class="section contact wrap" id="contact" aria-labelledby="contact-title">
-  <div class="contact__main">
-    <h2 class="contact__title" id="contact-title">${esc(profile.contactHeadline)}</h2>
-    <p class="contact__text">${esc(profile.contactText)}</p>
-    ${email.href ? `<a class="btn btn--primary" href="${esc(email.href)}">Email me</a>` : DRAFT ? '<p><span class="ph">[ADD YOUR EMAIL TO ENABLE THE “EMAIL ME” BUTTON]</span></p>' : ''}
+  const contactSec = `<section class="section wrap" id="contact" aria-labelledby="contact-title">
+  <div class="contact">
+    <div class="contact__main">
+      <span class="label">Contact</span>
+      <h2 class="contact__title" id="contact-title">${esc(profile.contactHeadline)}</h2>
+      <p class="contact__text">${esc(profile.contactText)}</p>
+      ${contact.email.href ? `<a class="btn btn--primary" href="${esc(contact.email.href)}">Email me</a>` : ''}
+    </div>
+    ${contactList('contact__list')}
   </div>
-  ${contactList('contact__list')}
 </section>`;
 
   return page({
     title: profile.site.title,
     description: `${profile.name} — ${profile.title}. ${profile.intro}`,
     base,
-    body: [hero, about, skills, work, approach, contact].join('\n'),
+    body: [hero, about, skills, ctf, work, approach, contactSec].join('\n'),
     bodyClass: 'page-home',
     urlPath: '',
   });
@@ -285,7 +339,7 @@ function home() {
 function erSvg(dm) {
   const cols = 1 + Math.max(...dm.entities.map((e) => e.pos[0]));
   const rows = 1 + Math.max(...dm.entities.map((e) => e.pos[1]));
-  const bw = 296;
+  const bw = 330;
   const gx = 64;
   const gy = 52;
   const lineH = 19;
@@ -314,7 +368,7 @@ function erSvg(dm) {
   const boxes = dm.entities.map((e) => {
     const { x, y } = box[e.id];
     return `<g class="${cls('er__entity', e.core && 'is-core')}">
-      <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4"/>
+      <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10"/>
       <text class="er__name" x="${x + 16}" y="${y + 27}">${esc(e.name)}</text>
       <line class="er__rule" x1="${x}" y1="${y + 40}" x2="${x + bw}" y2="${y + 40}"/>
       ${e.fields.map((f, i) => `<text class="er__field" x="${x + 16}" y="${y + 60 + i * lineH}">${esc(f)}</text>`).join('')}
@@ -327,15 +381,14 @@ function erSvg(dm) {
 
 function section(id, n, title, inner, note = '') {
   return `<section class="cs-section" id="${id}" aria-labelledby="${id}-title">
-  <header class="cs-section__head"><span class="cs-section__n" aria-hidden="true">${String(n).padStart(2, '0')}</span><h2 class="cs-section__title" id="${id}-title">${esc(title)}</h2>${note}</header>
+  <header class="cs-section__head"><span class="label" aria-hidden="true">${String(n).padStart(2, '0')} · ${esc(title)}</span><h2 class="cs-section__title" id="${id}-title">${esc(title)}</h2>${note}</header>
   ${inner}
 </section>`;
 }
 
 function featuresBlock(p, base) {
-  const rows = (p.features || []).filter((f) => f.inDeck !== false).map((f) => `<li class="feature">
-      <span class="feature__dot" aria-hidden="true"></span>
-      <div><h3>${t(f.title)}${f.command ? ` <code>${esc(f.command)}</code>` : ''}</h3><p>${t(f.short || f.text)}</p></div>
+  const rows = (p.features || []).filter((f) => f.inDeck !== false).map((f) => `<li class="${cls('card feature', `feature--${f.status}`)}">
+      <h3>${t(f.title)}${f.command ? ` <code>${esc(f.command)}</code>` : ''}</h3><p>${t(f.short || f.text)}</p>
     </li>`).join('');
   if (!rows) return '';
   const imgs = (p.featureImages || []).map((k) => ({ asset: k, caption: '' }));
@@ -347,7 +400,7 @@ function erBlock(p, base) {
   const dm = p.dataModel;
   if (!dm) return '';
   const img = p.erImage ? figure(p.erImage, { base, className: 'shot--wide' }) : '';
-  const notes = (dm.notes || []).length ? `<div class="points-grid">${dm.notes.map(([h, x]) => `<article><h3>${esc(h)}</h3><p>${md(x)}</p></article>`).join('')}</div>` : '';
+  const notes = (dm.notes || []).length ? `<div class="points-grid">${dm.notes.map(([h, x]) => `<article class="card"><h3>${esc(h)}</h3><p>${md(x)}</p></article>`).join('')}</div>` : '';
   if (img) {
     const names = dm.entities ? dm.entities.map((e) => e.name) : dm.flow || [];
     return `${img}${names.length ? `<p class="muted small">${esc(dm.kind)}. Main entities: ${names.map(esc).join(' · ')}.</p>` : ''}${notes}`;
@@ -383,19 +436,21 @@ function caseStudy(p, i) {
   const base = '../../';
   const prev = projects[i - 1];
   const next = projects[i + 1];
-  const links = (p.links || []).map((l) => (l.href
-    ? `<a class="link-arrow" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`
+  const links = (p.links || []).filter((l) => l !== liveLink(p)).map((l) => (l.href
+    ? `<a class="ext" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`
     : DRAFT && l.placeholder ? `<span class="ph">${esc(l.placeholder)}</span>` : '')).filter(Boolean).join('');
   const hero = p.heroImage ? figure(p.heroImage, { base, eager: true, caption: p.heroCaption || '', sizes: '(min-width: 1100px) 58vw, 100vw', className: 'shot--hero' }) : '';
 
-  const cover = `<section class="${cls('cs-cover wrap', `accent-${p.id}`, !hero && 'cs-cover--text')}" aria-labelledby="cs-title">
+  const live = liveLink(p);
+  const cover = `<section class="${cls('cs-cover wrap', !hero && 'cs-cover--text')}" aria-labelledby="cs-title">
   <div class="cs-cover__text">
-    <p class="cs-cover__num" aria-hidden="true">${esc(p.number)}</p>
+    <div class="cs-cover__top"><span class="ntile" aria-hidden="true">${esc(p.number)}</span><span class="label">${esc(p.category)}</span></div>
     <h1 class="cs-cover__title" id="cs-title">${esc(p.title)}</h1>
     <p class="cs-cover__sub">${esc(p.subtitle)}</p>
-    <div class="cs-cover__meta"><span>${esc(p.category)}</span>${p.availability ? `<span class="cs-cover__avail">${esc(p.availability)}</span>` : ''}</div>
+    <div class="pills">${availPill(p)}</div>
     <p class="cs-cover__summary">${md(p.summary)}</p>
     ${links ? `<p class="cs-cover__links">${links}</p>` : ''}
+    ${live ? `<a class="site" href="${esc(live.href)}" target="_blank" rel="noopener"><span class="label">Live site</span><b>${esc(live.href.replace(/\/$/, ''))}</b></a>` : ''}
   </div>
   ${hero ? `<div class="cs-cover__media">${hero}</div>` : metricsBlock(p, 'cs-cover__metrics')}
 </section>`;
@@ -420,10 +475,10 @@ function caseStudy(p, i) {
     description: `${p.title}: ${p.subtitle}. ${p.summary}`,
     base,
     current: 'Projects',
-    bodyClass: 'page-case',
+    bodyClass: cls('page-case', p.theme === 'dark' && 'theme-dark'),
     urlPath: `projects/${p.id}/`,
     body: `${cover}
-<div class="cs-body wrap accent-${p.id}">
+<div class="cs-body wrap">
 ${rail}
 <div class="cs-content">
 ${S.map((s) => s.html).join('\n')}
@@ -435,7 +490,9 @@ ${pager}`,
 
 function metricsBlock(p, className = '') {
   if (!(p.metrics || []).length) return '';
-  return `<div class="${cls('metrics', className)}">${p.metricsNote ? `<p class="metrics__note">${esc(p.metricsNote)}</p>` : ''}<dl>${p.metrics.map(([v, l]) => `<div><dt>${esc(v)}</dt><dd>${esc(l)}</dd></div>`).join('')}</dl></div>`;
+  const n = p.metrics.length;
+  const kinds = p.metrics.map((_, i) => (i === 0 ? 'k' : i === n - 1 && n > 2 ? 'b' : 'w'));
+  return `<div class="${cls('metrics', className)}">${p.metricsNote ? `<p class="metrics__note label">${esc(p.metricsNote)}</p>` : ''}${tiles(p.metrics.map(([v, l], i) => [kinds[i], v, l]), n === 4 ? 'tiles--4' : 'tiles--2')}</div>`;
 }
 
 function intro(p) {
@@ -446,21 +503,18 @@ function intro(p) {
     ['Why I built it', shown(p.why) && t(p.why)],
   ].filter(([, v]) => v);
   // Projects with a hero image show their key numbers here; text-only covers already show them.
-  return `<dl class="intro">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd><p>${v}</p></dd></div>`).join('')}</dl>${p.heroImage ? metricsBlock(p) : ''}`;
+  return `<dl class="intro">${rows.map(([k, v]) => `<div class="card"><dt class="label">${k}</dt><dd><p>${v}</p></dd></div>`).join('')}</dl>${p.heroImage ? metricsBlock(p) : ''}`;
 }
 
 function stackBlock(p) {
-  const groups = (p.stack || []).map((g) => `<div class="stack__group"><h3>${esc(g.group)}</h3><ul class="chips">${g.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+  const groups = (p.stack || []).map((g) => `<div class="card card--top"><h3 class="label">${esc(g.group)}</h3><ul class="chips">${g.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
   return groups ? `<div class="stack">${groups}</div>` : '';
 }
 
 function dataBlock(p) {
   const dm = p.dataModel;
   if (dm.flow) {
-    return `<p class="lede">${esc(dm.kind)}.</p><ol class="flow">${dm.flow.map((s) => {
-      const [a, ...b] = s.split(' · ');
-      return `<li><strong>${esc(a)}</strong>${b.length ? `<span>${esc(b.join(' · '))}</span>` : ''}</li>`;
-    }).join('')}</ol>${dm.note ? `<p class="muted">${md(dm.note)}</p>` : ''}`;
+    return `<p class="lede">${esc(dm.kind)}.</p>${band(dm.flow.map((s) => { const [a, ...b] = s.split(' · '); return [a, b.join(' · ')]; }))}${dm.note ? `<p class="muted">${md(dm.note)}</p>` : ''}`;
   }
   const refs = dm.entities.some((e) => e.fields.some((f) => f.includes('→')));
   return `<p class="lede">${esc(dm.kind)}.</p>${erSvg(dm)}${dm.note ? `<p class="muted">${md(dm.note)}${refs ? ' Arrows in field lists (→) are ObjectId references.' : ''}</p>` : ''}`;
@@ -469,31 +523,37 @@ function dataBlock(p) {
 function adminBlock(p, base) {
   const a = p.admin;
   if (!a) return '';
-  return `<div class="split"><ul class="plain">${a.points.filter(shown).map((x) => `<li>${t(x)}</li>`).join('')}</ul>${shown(a.access) ? `<p class="muted"><strong>Access control.</strong> ${md(a.access)}</p>` : ''}</div>${gallery(a.images.map((k) => ({ asset: k, caption: '' })), base)}`;
+  return `<div class="split"><div class="card"><h3 class="label">What it covers</h3><ul class="ticks">${a.points.filter(shown).map((x) => `<li>${t(x)}</li>`).join('')}</ul></div>${shown(a.access) ? `<div class="darktile"><span class="label">Access control</span><p>${md(a.access)}</p></div>` : ''}</div>${gallery(a.images.map((k) => ({ asset: k, caption: '' })), base)}`;
 }
 
 function filteringBlock(p, base) {
   const f = p.filtering;
   if (!f) return '';
-  return `<ul class="plain">${f.points.filter(shown).map((x) => `<li>${t(x)}</li>`).join('')}</ul>${f.asset ? figure(f.asset, { base, className: 'shot--wide' }) : ''}`;
+  return `<div class="card"><h3 class="label">How it works</h3><ol class="steps">${f.points.filter(shown).map((x, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${t(x)}</li>`).join('')}</ol></div>${f.asset ? figure(f.asset, { base, className: 'shot--wide' }) : ''}`;
 }
 
 function challengesBlock(items = [], lessons = []) {
-  const ch = items.map((c) => `<li><h3>${t(c.challenge)}</h3><p>${t(c.short || c.solution)}</p></li>`).join('');
+  const ch = items.map((c, i) => `<li class="card"><span class="num">${String(i + 1).padStart(2, '0')}</span><h3>${t(c.challenge)}</h3><p>${t(c.short || c.solution)}</p></li>`).join('');
   if (!ch) return '';
   const les = (lessons || []).filter(shown);
-  return `<ol class="challenges">${ch}</ol>${les.length ? `<p class="muted">${les.map((l) => t(l)).join(' ')}</p>` : ''}`;
+  return `<ol class="lessons">${ch}</ol>${les.length ? `<p class="muted lessons__note">${les.map((l) => t(l)).join(' ')}</p>` : ''}`;
 }
 
 /** Backend (products) and How it works (AI projects): a summary, numbered steps and short cards. */
 function flowBlock(b) {
   if (!b) return '';
-  const flow = (b.flow || []).length ? `<ol class="flow">${b.flow.map(([n, d]) => `<li><strong>${esc(n)}</strong><span>${esc(d)}</span></li>`).join('')}</ol>` : '';
-  return `<p class="lede">${t(b.summary)}</p>${flow}${(b.points || []).length ? `<div class="points-grid">${b.points.map((x) => `<article><h3>${esc(x.title)}</h3><p>${md(x.text)}</p></article>`).join('')}</div>` : ''}`;
+  const flow = (b.flow || []).length ? band(b.flow) : '';
+  return `<p class="lede">${t(b.summary)}</p>${flow}${(b.points || []).length ? `<div class="points-grid">${b.points.map((x) => `<article class="card"><h3>${esc(x.title)}</h3><p>${md(x.text)}</p></article>`).join('')}</div>` : ''}`;
+}
+
+/** A pipeline as Portfolio 3 draws it: an indigo band of steps, the middle step in violet. */
+function band(steps) {
+  const hot = Math.floor((steps.length - 1) / 2);
+  return `<ol class="band">${steps.map(([n, d], i) => `<li class="${cls('band__box', i === hot && 'is-hot')}"><b>${esc(n)}</b>${d ? `<code>${esc(d)}</code>` : ''}</li>`).join('')}</ol>`;
 }
 
 // ---------------------------------------------------------------- write
-const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${tokens.color.ground}"/><text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="28" fill="${tokens.color.text}">K</text><rect x="20" y="48" width="24" height="3" fill="${tokens.color.accent}"/></svg>`;
+const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${tokens.color.accent}"/><text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="26" fill="#FFFFFF">KK</text></svg>`;
 
 const vars = `:root{
 ${Object.entries(tokens.color).map(([k, v]) => `  --c-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${v};`).join('\n')}
@@ -504,8 +564,6 @@ ${Object.entries(tokens.status).map(([k, s]) => `  --s-${k}-fg: ${s.fg}; --s-${k
 }
 `;
 
-// Project accents as classes, so pages carry no inline style attributes (the CSP has no 'unsafe-inline').
-const accents = projects.map((p) => `.accent-${p.id}{--accent-p:${p.accent}}`).join('\n');
 
 function notFound() {
   const base = '/';
@@ -536,7 +594,7 @@ projects.forEach((p, i) => {
   fs.writeFileSync(path.join(dir, 'index.html'), caseStudy(p, i));
 });
 fs.writeFileSync(path.join(DIST, '404.html'), notFound());
-fs.writeFileSync(path.join(DIST, 'styles.css'), `${vars}${accents}\n${fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8')}`);
+fs.writeFileSync(path.join(DIST, 'styles.css'), `${vars}${fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8')}`);
 for (const f of ['site.js', 'boot.js', 'staticwebapp.config.json', 'og-image.png', 'apple-touch-icon.png']) {
   if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(DIST, f));
 }

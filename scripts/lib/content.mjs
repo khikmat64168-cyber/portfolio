@@ -80,7 +80,7 @@ export function loadContent() {
     if (!STATUSES.includes(s)) errors.push(`${where}: invalid status "${s}" (use ${STATUSES.join(' | ')})`);
   };
 
-  checkAsset(profile.portrait, 'profile.portrait');
+  
   checkAsset(profile.workspacePhoto, 'profile.workspacePhoto');
 
   for (const p of projects) {

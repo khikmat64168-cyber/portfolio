@@ -459,5 +459,6 @@
   "sectionTitles": {
     "er": "Event pipeline"
   },
-  "group": "product"
+  "group": "product",
+  "theme": "dark"
 }
