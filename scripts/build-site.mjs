@@ -85,7 +85,7 @@ function footer(base) {
   <div class="wrap footer__inner">
     <p>© ${profile.site.year} ${esc(profile.name)}</p>
     <nav aria-label="Footer">
-      <a href="${base}#about">About</a><a href="${base}#skills">Skills</a><a href="${base}#work">Projects</a><a href="${base}#contact">Contact</a>
+      <a href="${base}#about">About</a><a href="${base}#skills">Skills</a><a href="${base}#work">Projects</a><a href="${base}#contact">Contact</a><a href="https://github.com/khikmat64168-cyber/portfolio" target="_blank" rel="noopener">Source on GitHub</a>
     </nav>
     <p class="footer__focus">${profile.focusLine.map(esc).join(' · ')}</p>
   </div>
