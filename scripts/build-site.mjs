@@ -2,6 +2,7 @@
 // No runtime dependencies: every page is a template function over the shared content,
 // and the same content drives the deck (scripts/generate-deck.mjs).
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { ROOT } from './lib/content.mjs';
 
@@ -133,9 +134,9 @@ ${social}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${tokens.font.web.googleFontsHref}">
-<link rel="stylesheet" href="${base}styles.css">
-<script src="${base}boot.js"></script>
-<script src="${base}site.js" defer></script>
+<link rel="stylesheet" href="${base}styles.css?v=${VER}">
+<script src="${base}boot.js?v=${VER}"></script>
+<script src="${base}site.js?v=${VER}" defer></script>
 </head>
 <body class="${cls(DRAFT && 'is-draft', bodyClass)}">
 <a class="skip" href="#main">Skip to content</a>
@@ -585,6 +586,10 @@ function notFound() {
   });
 }
 
+// Cache busting: CSS and JS are cached for an hour, so their URLs carry a hash of what they contain.
+const CSS = `${vars}${fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8')}`;
+const VER = crypto.createHash('sha256').update(CSS).update(fs.readFileSync(path.join(SRC, 'site.js'))).update(fs.readFileSync(path.join(SRC, 'boot.js'))).digest('hex').slice(0, 10);
+
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
 fs.writeFileSync(path.join(DIST, 'index.html'), home());
@@ -594,7 +599,7 @@ projects.forEach((p, i) => {
   fs.writeFileSync(path.join(dir, 'index.html'), caseStudy(p, i));
 });
 fs.writeFileSync(path.join(DIST, '404.html'), notFound());
-fs.writeFileSync(path.join(DIST, 'styles.css'), `${vars}${fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8')}`);
+fs.writeFileSync(path.join(DIST, 'styles.css'), CSS);
 for (const f of ['site.js', 'boot.js', 'staticwebapp.config.json', 'og-image.png', 'apple-touch-icon.png']) {
   if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(DIST, f));
 }
