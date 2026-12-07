@@ -1,0 +1,24 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "description": "Developer portfolio: website, PowerPoint and PDF generated from one shared content source.",
+  "scripts": {
+    "content": "node scripts/build-content.mjs",
+    "site": "node scripts/build-content.mjs && node scripts/build-site.mjs",
+    "serve": "node scripts/serve.mjs",
+    "deck": "node scripts/build-content.mjs && node scripts/generate-deck.mjs",
+    "pdf": "bash scripts/export_pdf.sh",
+    "pages": "python3 scripts/render_pdf_pages.py",
+    "assets": "node scripts/build-content.mjs && node scripts/asset-map.mjs",
+    "all": "npm run site && npm run deck && npm run pdf && npm run assets",
+    "shots": "bash scripts/screenshot.sh",
+    "check": "node scripts/check-site.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}

@@ -1,0 +1,545 @@
+{
+  "id": "oasis-space",
+  "order": 1,
+  "number": "01",
+  "title": "Oasis Space",
+  "subtitle": "Botanical Marketplace",
+  "kind": "Full-stack marketplace · Interactive 3D",
+  "status": "in-progress",
+  "statusNote": "Live at oasisspace.org.",
+  "verification": "Verified against the Oasis (API) and oasis-demo (client) repositories, including README.md, PRODUCT.md, package.json files and source.",
+  "tagline": "Better Plants. Brighter Spaces.",
+  "summary": "A plant marketplace for South Korea that connects customers with the growers who hold the stock — with an immersive 3D homepage, a GLB plant viewer, an interactive map and a guarded AI assistant.",
+  "overview": [
+    "Oasis Space is a botanical marketplace where nurseries and plant sellers (agents) list mature plants, trees, flowers and gardening accessories, and customers discover, follow and order them for delivery and on-site installation.",
+    "Every plant belongs to a named agent who holds the stock and delivers it, so opening a listing shows who stands behind it, what else they grow and which Korean city it ships from."
+  ],
+  "purpose": "Make choosing a large, living plant an informed decision rather than a photograph and a name — by putting the grower, care guidance and a 3D view of the plant next to the listing.",
+  "heroImage": "oasis-homepage",
+  "links": [
+    {
+      "label": "Live site",
+      "href": "https://www.oasisspace.org"
+    },
+    {
+      "label": "API repository",
+      "href": "https://github.com/khikmat64168-cyber/oasis-space"
+    }
+  ],
+  "linkNote": "The client repository (oasis-next-client) is private, so it is not linked.",
+  "stack": [
+    {
+      "group": "Frontend",
+      "items": [
+        "Next.js 14 (Pages Router)",
+        "React 18",
+        "TypeScript",
+        "Apollo Client",
+        "MUI v5",
+        "SCSS",
+        "styled-components",
+        "next-i18next"
+      ]
+    },
+    {
+      "group": "Backend",
+      "items": [
+        "NestJS 10 (monorepo)",
+        "GraphQL · Apollo Server 4",
+        "MongoDB",
+        "Mongoose 8",
+        "JWT + bcryptjs",
+        "graphql-upload",
+        "@nestjs/schedule"
+      ]
+    },
+    {
+      "group": "3D & motion",
+      "items": [
+        "Three.js",
+        "React Three Fiber",
+        "Drei",
+        "GSAP",
+        "Lenis"
+      ]
+    },
+    {
+      "group": "Delivery",
+      "items": [
+        "Docker",
+        "GitHub Actions",
+        "Coolify",
+        "PostHog"
+      ]
+    }
+  ],
+  "stackCorrections": [
+    "The backend is NestJS 10 (running on its Express platform adapter), not a hand-written Express server."
+  ],
+  "features": [
+    {
+      "title": "Plant catalogue",
+      "text": "Filters, search, sort and a 3D card ring across plants and accessories.",
+      "status": "implemented",
+      "short": "Search, filters and a 3D card ring.",
+      "inDeck": true
+    },
+    {
+      "title": "Plant details",
+      "text": "GLB 3D viewer, care guide and comments, with the grower one click away.",
+      "status": "implemented",
+      "short": "GLB 3D viewer, care guide and comments.",
+      "inDeck": true
+    },
+    {
+      "title": "Agent directory",
+      "text": "Browse growers, open their profiles and follow them.",
+      "status": "implemented",
+      "short": "Browse, open and follow growers.",
+      "inDeck": true
+    },
+    {
+      "title": "Three roles",
+      "text": "Client, Agent and Admin — enforced by NestJS guards on the server, not only in the UI.",
+      "status": "implemented",
+      "short": "Client, Agent and Admin, enforced by server guards.",
+      "inDeck": true
+    },
+    {
+      "title": "Auth & sessions",
+      "text": "Phone-verified sign-up and refresh-token sessions. Public sign-up always creates a client.",
+      "status": "implemented",
+      "inDeck": false
+    },
+    {
+      "title": "Orders",
+      "text": "Ordering for all three roles with an enforced PENDING → CONFIRMED → IN_TRANSIT → INSTALLED lifecycle.",
+      "status": "implemented",
+      "note": "Checkout is a mock flow — no payment provider is connected.",
+      "short": "Order lifecycle enforced on the server.",
+      "inDeck": true
+    },
+    {
+      "title": "Admin console",
+      "text": "Member, plant, catalogue, logistics, community and customer-service screens.",
+      "status": "implemented",
+      "inDeck": false
+    },
+    {
+      "title": "Interactive Korea map",
+      "text": "A 3D map of supply cities built with React Three Fiber.",
+      "status": "implemented",
+      "short": "3D map of supply cities.",
+      "inDeck": true
+    },
+    {
+      "title": "Community board",
+      "text": "Four categories with comments and likes, plus favourites, follows, views and notifications.",
+      "status": "implemented",
+      "short": "Posts, comments, likes and follows.",
+      "inDeck": true
+    },
+    {
+      "title": "AI assistant",
+      "text": "An LLM assistant over live marketplace data for signed-in members. It answers only through read-only tools, has prompt-injection defences and is covered by 61 tests.",
+      "status": "implemented",
+      "inDeck": true,
+      "short": "Grounded answers for members through read-only tools; prompt-injection defences, 61 tests."
+    },
+    {
+      "title": "Three languages",
+      "text": "English, Korean and Russian treated as equal locales.",
+      "status": "implemented",
+      "short": "English, Korean and Russian.",
+      "inDeck": true
+    },
+    {
+      "title": "Ranking jobs",
+      "text": "A separate batch app ranks top plants and top agents on a schedule.",
+      "status": "implemented",
+      "inDeck": false
+    }
+  ],
+  "architecture": {
+    "summary": "Two repositories and one external database: a Next.js client and a NestJS monorepo with an API app and a scheduled batch app.",
+    "layers": [
+      {
+        "name": "Client",
+        "detail": "Next.js 14 Pages Router",
+        "items": [
+          "Apollo Client (HTTP + upload + WebSocket links)",
+          "R3F scenes: world, plant viewer, map",
+          "next-i18next (en · ko · ru)"
+        ]
+      },
+      {
+        "name": "API",
+        "detail": "GraphQL · Apollo Server 4",
+        "items": [
+          "NestJS oasis-api — auth, member, plant, accessory, order, community, notification, assistant",
+          "Guards: AuthGuard, RolesGuard"
+        ]
+      },
+      {
+        "name": "Batch",
+        "detail": "NestJS oasis-batch",
+        "items": [
+          "Scheduled ranking of top plants and agents"
+        ]
+      },
+      {
+        "name": "Data",
+        "detail": "MongoDB · Mongoose 8",
+        "items": [
+          "$facet listing aggregations",
+          "Persistent uploads volume"
+        ]
+      },
+      {
+        "name": "Delivery",
+        "detail": "Docker · GitHub Actions · Coolify",
+        "items": [
+          "Type-check, lint and build in CI, then deploy"
+        ]
+      }
+    ]
+  },
+  "challenges": [
+    {
+      "challenge": "Scroll-driven 3D without hijacking the page",
+      "solution": "Mapped the camera purely to native scroll progress, limited rotation to explicit drag, and added a static fallback when WebGL is missing.",
+      "short": "Camera mapped to native scroll; drag-only rotation; static fallback without WebGL."
+    },
+    {
+      "challenge": "Orders a client cannot tamper with",
+      "solution": "The server derives customerId from the JWT, agentId from the plant and totalPrice itself, and enforces the status state machine with ownership checks on every read and write.",
+      "short": "The server derives customer, agent and price itself and enforces the status machine."
+    },
+    {
+      "challenge": "Fast, personalised listings",
+      "solution": "One $match → $sort → $facet aggregation returns a page and its total in a single round-trip; meLiked / meFollowed come from $lookup sub-pipelines, avoiding N+1 queries.",
+      "short": "One $facet aggregation returns the page and its total; $lookup avoids N+1 queries."
+    },
+    {
+      "challenge": "Roles that cannot be self-assigned",
+      "solution": "Public sign-up always creates a CLIENT; AGENT and ADMIN can only be granted by an admin, and RolesGuard checks every protected resolver.",
+      "short": "Sign-up always creates a CLIENT; only admins grant AGENT or ADMIN."
+    }
+  ],
+  "limitations": [
+    "No payment provider — checkout is a mock flow.",
+    "Compressed GLB models (Draco / meshopt / KTX2) are not supported yet.",
+    "Agent search is text-only; there is no location filter.",
+    "The AI assistant answers from retrieval only; LLM generation is switched off."
+  ],
+  "future": [
+    {
+      "item": "Distance check against each listing's delivery radius (the data is already modelled).",
+      "status": "planned"
+    },
+    {
+      "item": "Live order-status updates over the reserved WebSocket gateway.",
+      "status": "planned"
+    },
+    {
+      "item": "Enable LLM generation for the assistant once a model provider is configured.",
+      "status": "planned"
+    }
+  ],
+  "accent": "#8FC29C",
+  "category": "Full-stack marketplace · Interactive 3D",
+  "audience": "Customers in South Korea looking for large living plants, and the nurseries and growers (agents) who list, deliver and install them.",
+  "problem": "Buying a large plant online usually means a photograph and a name, with no sense of who grows it, where it ships from or how it will look.",
+  "why": "[ADD WHY YOU BUILT OASIS SPACE]",
+  "interaction": {
+    "title": "3D homepage & interaction design",
+    "intro": "The homepage is a fixed, full-viewport React Three Fiber world behind a scrolling editorial overlay.",
+    "points": [
+      {
+        "title": "A tree you descend",
+        "text": "At the top of the page the camera frames the canopy; scrolling travels down past the trunk, and scrolling back reverses the same mapping."
+      },
+      {
+        "title": "Floating plant cards",
+        "text": "Popular plants are presented as cards in the canopy (CanopyCard) and as a 3D ring in the catalogue."
+      },
+      {
+        "title": "Native scroll, no hijacking",
+        "text": "Every camera value is a pure function of scroll progress. Only an explicit click-and-drag rotates the tree — hover never moves the view."
+      },
+      {
+        "title": "Graceful fallback",
+        "text": "When WebGL is unavailable the page falls back to a static dark hero instead of breaking."
+      }
+    ]
+  },
+  "screens": {
+    "user": [
+      {
+        "asset": "oasis-plant-ring",
+        "caption": "Catalogue as a 3D card ring: scroll inside the ring to spin it, hover to preview, click to open."
+      },
+      {
+        "asset": "oasis-plant-detail",
+        "caption": "Plant detail with a draggable GLB model, price, stock and the grower one click away."
+      },
+      {
+        "asset": "oasis-map",
+        "caption": "Supply-city map of Korea with agent recommendations and news."
+      },
+      {
+        "asset": "oasis-community",
+        "caption": "Community board: free board, recommendations, news and humour."
+      }
+    ],
+    "userText": "Clients browse the catalogue, open a plant, follow growers, order for delivery and installation, and post in the community. Pages ship in English, Korean and Russian.",
+    "admin": [
+      {
+        "asset": "oasis-admin",
+        "caption": "Admin console"
+      }
+    ],
+    "adminText": "The admin console covers members, agent applications, plants, the catalogue, logistics, the community board and customer service (FAQ, inquiries, notices).",
+    "access": "Only ADMIN members reach it. Public sign-up always creates a CLIENT; AGENT and ADMIN are granted by an admin, and RolesGuard checks every protected resolver."
+  },
+  "filtering": {
+    "asset": "oasis-plant-listing",
+    "status": "implemented",
+    "points": [
+      "Text search across the catalogue",
+      "Category chips with live counts (Tree, Flower, Shrub, Fruit Tree…)",
+      "Filter panel for height and supply city",
+      "Sorting, with totals from one $facet aggregation"
+    ]
+  },
+  "dataModel": {
+    "kind": "MongoDB · Mongoose 8 — documents linked by ObjectId references",
+    "note": "20 Mongoose schemas live in apps/oasis-api/src/schema. The diagram shows the core of the marketplace.",
+    "entities": [
+      {
+        "id": "member",
+        "name": "Member",
+        "fields": [
+          "memberType: CLIENT · AGENT · ADMIN",
+          "memberNick · memberPhone",
+          "memberStatus · memberPoints"
+        ],
+        "core": true,
+        "pos": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "plant",
+        "name": "Plant",
+        "fields": [
+          "memberId → Member (agent)",
+          "plantCategory · plantPrice",
+          "plantStock · supplyLocation"
+        ],
+        "pos": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "accessory",
+        "name": "Accessory",
+        "fields": [
+          "memberId → Member (agent)",
+          "accessoryPrice · accessoryStock",
+          "compatiblePlantTypes"
+        ],
+        "pos": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "order",
+        "name": "Order",
+        "fields": [
+          "customerId → Member",
+          "deliveryAddress · deliveryCity",
+          "orderTotal"
+        ],
+        "pos": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "orderitem",
+        "name": "OrderItem",
+        "fields": [
+          "orderId → Order",
+          "itemType: PLANT · ACCESSORY",
+          "refId → Plant | Accessory",
+          "agentId · itemStatus"
+        ],
+        "pos": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "article",
+        "name": "BoardArticle",
+        "fields": [
+          "memberId → Member",
+          "articleCategory · articleTitle"
+        ],
+        "pos": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "conversation",
+        "name": "Conversation",
+        "fields": [
+          "clientId · agentId → Member",
+          "plantId → Plant"
+        ],
+        "pos": [
+          0,
+          2
+        ]
+      },
+      {
+        "id": "engagement",
+        "name": "Engagement",
+        "fields": [
+          "Like · View · Comment · Follow",
+          "memberId → Member",
+          "refId by group (plant, article…)"
+        ],
+        "pos": [
+          1,
+          1
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "member",
+        "to": "plant",
+        "label": "lists"
+      },
+      {
+        "from": "member",
+        "to": "order",
+        "label": "places"
+      },
+      {
+        "from": "order",
+        "to": "orderitem",
+        "label": "contains"
+      },
+      {
+        "from": "member",
+        "to": "engagement",
+        "label": "acts"
+      },
+      {
+        "from": "plant",
+        "to": "accessory",
+        "label": "paired by type"
+      }
+    ]
+  },
+  "backend": {
+    "summary": "A NestJS monorepo with two apps: oasis-api serves GraphQL through Apollo Server 4; oasis-batch ranks top plants and agents on a schedule.",
+    "routes": [
+      "GraphQL /graphql — queries and mutations per module",
+      "REST /auth/refresh · /auth/logout · /auth/logout-all",
+      "WebSocket gateway (socket.gateway.ts) for real-time events"
+    ],
+    "modules": [
+      "auth",
+      "member",
+      "plant",
+      "accessory",
+      "order",
+      "board-article",
+      "comment",
+      "like",
+      "follow",
+      "view",
+      "notification",
+      "conversation",
+      "agent-application",
+      "assistant"
+    ],
+    "points": [
+      {
+        "title": "Auth",
+        "text": "Phone-verified sign-up, JWT access tokens and refresh sessions stored server-side."
+      },
+      {
+        "title": "Authorization",
+        "text": "AuthGuard and RolesGuard on protected resolvers; ownership checks on orders."
+      },
+      {
+        "title": "Validation",
+        "text": "class-validator DTOs on inputs; the server derives prices and IDs itself."
+      },
+      {
+        "title": "Tests & CI",
+        "text": "Jest specs for services; CI type-checks, lints and builds before deploying with Coolify."
+      }
+    ],
+    "flow": [
+      [
+        "Next.js client",
+        "Apollo Client · HTTP + WS"
+      ],
+      [
+        "GraphQL API",
+        "NestJS · Apollo Server 4"
+      ],
+      [
+        "Guards & services",
+        "AuthGuard · RolesGuard"
+      ],
+      [
+        "MongoDB",
+        "Mongoose 8"
+      ],
+      [
+        "Batch app",
+        "Scheduled ranking"
+      ]
+    ]
+  },
+  "outcome": "Core marketplace flows work end to end in development, with CI/CD to a VPS configured. The public URL is still to be confirmed.",
+  "deck": [
+    "intro",
+    "features",
+    "technologies",
+    "er",
+    "admin",
+    "filtering",
+    "lessons",
+    "backend"
+  ],
+  "headline": "Every plant has a named grower behind it.",
+  "featureImages": [
+    "oasis-plant-ring",
+    "oasis-plant-detail"
+  ],
+  "admin": {
+    "images": [
+      "oasis-admin"
+    ],
+    "points": [
+      "Members and agent applications",
+      "Plants, catalogue and logistics",
+      "Community and customer service"
+    ],
+    "access": "ADMIN role only, granted by an admin. RolesGuard checks every protected resolver."
+  },
+  "erImage": "oasis-er",
+  "group": "product"
+}

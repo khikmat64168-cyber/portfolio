@@ -1,0 +1,238 @@
+{
+  "$comment": "Every image slot used by the website and the deck. Save a file at `file` (any of .png/.jpg/.jpeg/.webp with the same base name) and rebuild. `source` records where a supplied image came from.",
+  "assets": {
+    "profile-portrait": {
+      "group": "Profile",
+      "file": "assets/profile/portrait.jpg",
+      "ratio": "4:5",
+      "label": "[ADD PORTRAIT — 4:5, natural light, shoulders up]",
+      "usage": "Website hero; deck cover and contact slides",
+      "source": "resume3/photo.jpg, supplied by the user (2026-12-07).",
+      "alt": "Portrait of Khikmat Khamdamov"
+    },
+    "oasis-homepage": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/homepage.jpg",
+      "ratio": "16:10",
+      "label": "[ADD OASIS SPACE HOMEPAGE SCREENSHOT]",
+      "usage": "Project index, case-study cover, deck cover slide",
+      "source": "Captured 2026-10-22 from the locally running oasis-demo client (localhost:3011) against the development API. Unedited.",
+      "alt": "Oasis Space homepage"
+    },
+    "oasis-plant-ring": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/plant-ring.jpg",
+      "ratio": "16:10",
+      "label": "[ADD OASIS SPACE 3D CATALOGUE RING SCREENSHOT]",
+      "usage": "Case study: user pages; deck story slide",
+      "source": "Captured 2026-10-22 from the local client, /plants. Unedited.",
+      "alt": "Oasis Space 3D catalogue ring"
+    },
+    "oasis-plant-listing": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/plant-listing.jpg",
+      "ratio": "16:10",
+      "label": "[ADD OASIS SPACE PLANT LISTING SCREENSHOT]",
+      "usage": "Case study: filtering; deck gallery",
+      "source": "Captured 2026-10-23 from oasisspace.org/plants with the 50–180 cm height filter applied; browser tabs and bookmarks cropped off. Previous version kept in archive/replaced-2026-10-23/.",
+      "alt": "Oasis Space plant listing"
+    },
+    "oasis-plant-detail": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/plant-detail.jpg",
+      "ratio": "20:9",
+      "label": "[ADD OASIS SPACE PLANT DETAIL SCREENSHOT]",
+      "usage": "Case study: user pages; deck gallery",
+      "source": "Captured 2026-10-22 from the local client, a plant detail page with the GLB viewer. The grower's name is blurred and the grower contact card below is cropped out.",
+      "alt": "Oasis Space plant detail page"
+    },
+    "oasis-map": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/map.jpg",
+      "ratio": "16:10",
+      "label": "[ADD OASIS SPACE MAP SCREENSHOT]",
+      "usage": "Case study: user pages; deck gallery",
+      "source": "Captured 2026-10-22 from the local client, /map. Unedited.",
+      "alt": "Oasis Space interactive map of Korea"
+    },
+    "oasis-community": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/community.jpg",
+      "ratio": "16:10",
+      "label": "[ADD OASIS SPACE COMMUNITY SCREENSHOT]",
+      "usage": "Case study: user pages; deck gallery",
+      "source": "Captured 2026-10-22 from the local client, /community. Unedited.",
+      "alt": "Oasis Space community board"
+    },
+    "oasis-admin": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/admin.jpg",
+      "ratio": "2000:1114",
+      "label": "[ADD OASIS SPACE ADMIN CONSOLE SCREENSHOT — sign in as admin, /_admin]",
+      "usage": "Case study: admin page; deck gallery",
+      "source": "Your screenshot of the Oasis Space admin terminal overview (2026-10-23). The one member shown with a real photo is blurred (avatar, name and join line); test accounts are left as they are.",
+      "alt": "Oasis Space admin console"
+    },
+    "woody-homepage": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/homepage.jpg",
+      "ratio": "16:10",
+      "label": "[ADD WOODY HOMEPAGE SCREENSHOT]",
+      "usage": "Project index, case-study cover, deck cover slide",
+      "source": "Captured 2026-10-22 from the locally running woody-react storefront (localhost:3000) against the local Woody API. Unedited.",
+      "alt": "Woody storefront homepage"
+    },
+    "woody-popular": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/popular.jpg",
+      "ratio": "16:9",
+      "label": "[ADD WOODY POPULAR PRODUCTS SCREENSHOT]",
+      "usage": "Case study: user pages",
+      "source": "Captured 2026-10-22 from the local storefront homepage, scrolled. The sticky header strip at the top is cropped off.",
+      "alt": "Woody popular products"
+    },
+    "woody-products": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/products.jpg",
+      "ratio": "16:10",
+      "label": "[ADD WOODY PRODUCT LISTING SCREENSHOT]",
+      "usage": "Case study: filtering; deck gallery",
+      "source": "Captured 2026-10-22 from the local storefront, /products (category filter and sort controls). Cropped below the hero banner.",
+      "alt": "Woody product listing"
+    },
+    "woody-product-detail": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/product-detail.jpg",
+      "ratio": "2:1",
+      "label": "[ADD WOODY PRODUCT DETAIL SCREENSHOT]",
+      "usage": "Case study: user pages; deck gallery",
+      "source": "Captured 2026-10-22 from the local storefront, a product detail page. Cropped to the product panel, above the reviews.",
+      "alt": "Woody product detail page"
+    },
+    "woody-admin-home": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/admin-home.jpg",
+      "ratio": "16:10",
+      "label": "[ADD WOODY SHOP ADMIN SCREENSHOT]",
+      "usage": "Case study: admin page; deck gallery",
+      "source": "Captured 2026-10-22 from the local Woody API, /admin (the EJS shop admin landing page). Unedited.",
+      "alt": "Woody shop admin home"
+    },
+    "woody-auth-login": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/auth-login.jpg",
+      "ratio": "16:10",
+      "label": "[ADD WOODY ADMIN LOGIN SCREENSHOT]",
+      "usage": "Case study: admin page",
+      "source": "Captured 2026-10-22 from the local Woody API, /admin/login. Empty form, unedited.",
+      "alt": "Woody admin login"
+    },
+    "woody-auth-signup": {
+      "group": "02 Woody",
+      "file": "assets/projects/woody/auth-signup.jpg",
+      "ratio": "16:10",
+      "label": "[ADD WOODY SHOP SIGNUP SCREENSHOT]",
+      "usage": "Case study: admin page; deck gallery",
+      "source": "Captured 2026-10-22 from the local Woody API, /admin/signup. Empty form, unedited.",
+      "alt": "Woody shop signup"
+    },
+    "nst-desktop-dashboard": {
+      "group": "03 Network Security Toolkit",
+      "file": "assets/projects/network-security-toolkit/nst-desktop-dashboard.png",
+      "ratio": "16:10",
+      "label": "[ADD NST DESKTOP DASHBOARD]",
+      "usage": "Project index, case-study cover, deck cover slide",
+      "source": "Cropped from your screenshot (Desktop/Screenshot 2026-10-17 at 6.28.59 PM.png): only the embedded NST view. No interface content altered.",
+      "alt": "NST desktop dashboard"
+    },
+    "nst-live-board": {
+      "group": "03 Network Security Toolkit",
+      "file": "assets/projects/network-security-toolkit/nst-live-board.jpg",
+      "ratio": "2000:1113",
+      "label": "[ADD NST LIVE BOARD]",
+      "usage": "Project index, case-study cover, deck intro slide",
+      "source": "Your screenshot of the NST web console Live Board (127.0.0.1:8765, 2026-10-23); browser tabs and bookmarks cropped off.",
+      "alt": "NST live findings board"
+    },
+    "nst-traffic": {
+      "group": "03 Network Security Toolkit",
+      "file": "assets/projects/network-security-toolkit/nst-traffic.jpg",
+      "ratio": "2000:1113",
+      "label": "[ADD NST TRAFFIC DASHBOARD]",
+      "usage": "Case study and deck: admin page & traffic dashboard",
+      "source": "Your screenshot of the NST web console Traffic view (2026-10-23). Unedited.",
+      "alt": "NST traffic dashboard"
+    },
+    "nst-desktop-sensors": {
+      "group": "03 Network Security Toolkit",
+      "file": "assets/projects/network-security-toolkit/nst-desktop-sensors.png",
+      "ratio": "1440:1400",
+      "label": "[ADD NST SENSORS VIEW]",
+      "usage": "Case study: interface; deck interface slide",
+      "source": "Unmodified render of the NST web console from Network.monitoring/.impeccable/review/desktop.png.",
+      "alt": "NST sensors view"
+    },
+    "nst-mobile-dashboard": {
+      "group": "03 Network Security Toolkit",
+      "file": "assets/projects/network-security-toolkit/nst-mobile-dashboard.png",
+      "ratio": "780:1688",
+      "label": "[ADD NST MOBILE DASHBOARD]",
+      "usage": "Case study: interface; deck interface slide",
+      "source": "Unmodified render of the NST web console from Network.monitoring/.impeccable/review/mobile.png.",
+      "alt": "NST mobile dashboard"
+    },
+    "nst-mobile-finding": {
+      "group": "03 Network Security Toolkit",
+      "file": "assets/projects/network-security-toolkit/nst-mobile-finding.png",
+      "ratio": "780:1688",
+      "label": "[ADD NST MOBILE FINDING VIEW]",
+      "usage": "Case study: interface; deck interface slide",
+      "source": "Unmodified render of the NST web console from Network.monitoring/.impeccable/review/mobile-pass-open.png.",
+      "alt": "NST mobile finding view"
+    },
+    "oasis-er": {
+      "group": "01 Oasis Space",
+      "file": "assets/projects/oasis-space/er-diagram.png",
+      "ratio": "806:660",
+      "label": "[ADD OASIS SPACE ER DIAGRAM]",
+      "usage": "ER modeling slide and case-study section",
+      "source": "Your MongoDB modeler diagram of the OASIS project (2026-10-23), cropped to the diagram canvas; the modeler toolbar, panels and status bar were removed.",
+      "alt": "Oasis Space ER diagram"
+    },
+    "agro-trio": {
+      "file": "assets/projects/agrovision-ai/detections-trio.jpg",
+      "ratio": "3:1",
+      "label": "[AGROVISION DETECTIONS]",
+      "source": "Real output of analyze_image.py on three test-split images (Embrapa ADD256, CC BY-NC 4.0); copied from Portfolio3 on 2026-12-07.",
+      "alt": "Three drone images with a box and confidence on each detected apple"
+    },
+    "agro-det-1": {
+      "file": "assets/projects/agrovision-ai/agro-det-1.jpg",
+      "ratio": "1:1",
+      "label": "[AGROVISION DETECTION 1]",
+      "source": "Real output of analyze_image.py (Embrapa ADD256, CC BY-NC 4.0); copied from Portfolio3 on 2026-12-07.",
+      "alt": "AgroVision detections, image 1"
+    },
+    "agro-det-2": {
+      "file": "assets/projects/agrovision-ai/agro-det-2.jpg",
+      "ratio": "1:1",
+      "label": "[AGROVISION DETECTION 2]",
+      "source": "Real output of analyze_image.py (Embrapa ADD256, CC BY-NC 4.0); copied from Portfolio3 on 2026-12-07.",
+      "alt": "AgroVision detections, image 2"
+    },
+    "agro-det-3": {
+      "file": "assets/projects/agrovision-ai/agro-det-3.jpg",
+      "ratio": "1:1",
+      "label": "[AGROVISION DETECTION 3]",
+      "source": "Real output of analyze_image.py (Embrapa ADD256, CC BY-NC 4.0); copied from Portfolio3 on 2026-12-07.",
+      "alt": "AgroVision detections, image 3"
+    },
+    "classvision-preview": {
+      "file": "assets/projects/classvision-ai/obscured-preview.png",
+      "ratio": "1280:777",
+      "label": "[CLASSVISION PREVIEW]",
+      "source": "The app's own obscured preview from a local test on a public exam-room video; no face is recognisable. Copied from Portfolio3 on 2026-12-07.",
+      "alt": "ClassVision obscured preview of a several-people test; no face is recognisable"
+    }
+  }
+}

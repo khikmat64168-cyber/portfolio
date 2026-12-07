@@ -1,0 +1,314 @@
+{
+  "id": "classvision-ai",
+  "order": 5,
+  "number": "05",
+  "group": "ai",
+  "title": "ClassVision AI",
+  "subtitle": "Movement analysis in video, without faces",
+  "kind": "AI project · computer vision · privacy by design",
+  "category": "AI project · computer vision · privacy by design",
+  "availability": "Finished · runs locally · private repository",
+  "status": "implemented",
+  "accent": "#B4A2FF",
+  "summary": "Finds body keypoints in short videos, turns them into simple, explainable features and labels each second as head down, head turned, hand raised, neutral or unknown. It does not measure attention, emotion or cheating.",
+  "heroImage": "classvision-preview",
+  "heroCaption": "A real local test of several-people mode on a public exam-room video. This is the app’s own preview: the whole picture is made blocky so no face can be recognised.",
+  "metrics": [
+    [
+      "33",
+      "body keypoints per frame with MediaPipe"
+    ],
+    [
+      "5",
+      "labels, one per second of video"
+    ],
+    [
+      "11–19",
+      "people found per frame in a room of about 25"
+    ],
+    [
+      "0",
+      "faces or identities stored"
+    ]
+  ],
+  "links": [],
+  "sections": [
+    "introduction",
+    "features",
+    "technologies",
+    "how",
+    "er",
+    "results"
+  ],
+  "sectionTitles": {
+    "features": "What it does",
+    "er": "Data model",
+    "results": "Safeguards and limits"
+  },
+  "features": [
+    {
+      "title": "One person",
+      "short": "MediaPipe Pose Landmarker finds 33 keypoints per frame; a scikit-learn baseline labels each one-second window.",
+      "status": "implemented"
+    },
+    {
+      "title": "Several people",
+      "short": "RTMO-s finds everyone in the frame; people get a temporary number from their position only.",
+      "status": "implemented"
+    },
+    {
+      "title": "Moments to review",
+      "short": "Fixed rules mark head turned, head down for a long time and hand raised.",
+      "status": "implemented"
+    },
+    {
+      "title": "Whole-room timeline",
+      "short": "Counts per second without naming anyone.",
+      "status": "implemented"
+    },
+    {
+      "title": "Explainable features",
+      "short": "Wrist above the shoulder → hand raised; nose below the ears → head down. Every feature is a plain number a person can check.",
+      "status": "implemented"
+    },
+    {
+      "title": "Unknown is an answer",
+      "short": "When too little of the body is visible the answer is unknown, not a guess.",
+      "status": "implemented"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Pose",
+      "items": [
+        "MediaPipe",
+        "RTMO-s · ONNX Runtime",
+        "OpenCV"
+      ]
+    },
+    {
+      "group": "Model",
+      "items": [
+        "Python 3.12",
+        "scikit-learn"
+      ]
+    },
+    {
+      "group": "Interface and tests",
+      "items": [
+        "Streamlit",
+        "pytest"
+      ]
+    }
+  ],
+  "how": {
+    "summary": "The video never leaves the computer; only numbers are saved.",
+    "flow": [
+      [
+        "Video",
+        "stays on this computer"
+      ],
+      [
+        "Pose",
+        "MediaPipe · RTMO-s"
+      ],
+      [
+        "Tracking",
+        "P1, P2… by position"
+      ],
+      [
+        "Features",
+        "13 per frame → 1 s windows"
+      ],
+      [
+        "Labels and flags",
+        "model or fixed rules"
+      ],
+      [
+        "Report",
+        "CSV · JSON · dashboard"
+      ]
+    ],
+    "points": [
+      {
+        "title": "Model selection",
+        "text": "The model is chosen on validation data and never reads the test split."
+      },
+      {
+        "title": "Numbers, not pictures",
+        "text": "By default only keypoints, features and events are saved. Video frames are not."
+      }
+    ]
+  },
+  "dataModel": {
+    "kind": "No database · a validated manifest in, CSV and JSON out",
+    "entities": [
+      {
+        "id": "man",
+        "name": "Manifest row",
+        "pos": [
+          0,
+          0
+        ],
+        "fields": [
+          "clip_id · relative_path",
+          "label · split",
+          "consent_confirmed",
+          "license_or_source"
+        ],
+        "core": true
+      },
+      {
+        "id": "lm",
+        "name": "Landmarks",
+        "pos": [
+          1,
+          0
+        ],
+        "fields": [
+          "frame · timestamp",
+          "33 × x, y, z, visibility",
+          "hidden points stay empty"
+        ]
+      },
+      {
+        "id": "ff",
+        "name": "Frame features",
+        "pos": [
+          2,
+          0
+        ],
+        "fields": [
+          "13 features per frame",
+          "wrist height, nose offset",
+          "elbow angles · speeds"
+        ]
+      },
+      {
+        "id": "wf",
+        "name": "Window features",
+        "pos": [
+          3,
+          0
+        ],
+        "fields": [
+          "1-second aggregates",
+          "pose_ratio",
+          "the model’s inputs"
+        ]
+      },
+      {
+        "id": "ev",
+        "name": "Events",
+        "pos": [
+          3,
+          1
+        ],
+        "fields": [
+          "one person",
+          "label · start · end",
+          "unknown is a label"
+        ]
+      },
+      {
+        "id": "mo",
+        "name": "Moments",
+        "pos": [
+          2,
+          1
+        ],
+        "fields": [
+          "several people",
+          "person · movement",
+          "start_s · end_s · seconds"
+        ]
+      },
+      {
+        "id": "tl",
+        "name": "Class timeline",
+        "pos": [
+          1,
+          1
+        ],
+        "fields": [
+          "per second, whole room",
+          "people found",
+          "count per rule, no names"
+        ]
+      },
+      {
+        "id": "sum",
+        "name": "Summary",
+        "pos": [
+          0,
+          1
+        ],
+        "fields": [
+          "<name>_summary.json",
+          "counts and settings",
+          "written last"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "man",
+        "to": "lm",
+        "label": "clip"
+      },
+      {
+        "from": "lm",
+        "to": "ff",
+        "label": "frame"
+      },
+      {
+        "from": "ff",
+        "to": "wf",
+        "label": "1 s"
+      },
+      {
+        "from": "wf",
+        "to": "ev",
+        "label": "model"
+      },
+      {
+        "from": "mo",
+        "to": "tl",
+        "label": "count"
+      },
+      {
+        "from": "tl",
+        "to": "sum",
+        "label": ""
+      }
+    ],
+    "notes": [
+      [
+        "Consent in the data",
+        "A clip cannot enter the manifest without consent_confirmed and a licence or source."
+      ],
+      [
+        "Leakage checks",
+        "The manifest is validated for labels, duplicates and split leakage before any training."
+      ],
+      [
+        "Files written",
+        "_landmarks.csv · _frames.csv · _windows.csv · _moments.csv · _class_timeline.csv · _summary.json"
+      ]
+    ]
+  },
+  "results": [
+    {
+      "challenge": "What a moment means",
+      "short": "Someone should look at that part of the video. It is not evidence of cheating: a turned head can mean looking at the clock or thinking."
+    },
+    {
+      "challenge": "Honest status",
+      "short": "The pipeline is built and tested on synthetic data. No model has been trained on real clips yet, and the several-people rules are not validated, so no accuracy is claimed."
+    },
+    {
+      "challenge": "Consent rule",
+      "short": "Videos of people who did not agree may be used only to test the code locally: never as training data, and never unobscured in a report."
+    }
+  ]
+}

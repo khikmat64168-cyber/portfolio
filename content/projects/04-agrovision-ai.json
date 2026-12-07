@@ -1,0 +1,321 @@
+{
+  "id": "agrovision-ai",
+  "order": 4,
+  "number": "04",
+  "group": "ai",
+  "title": "AgroVision AI",
+  "subtitle": "Finding apples in orchard drone images",
+  "kind": "AI project · computer vision",
+  "category": "AI project · computer vision",
+  "availability": "Finished · runs locally",
+  "status": "implemented",
+  "accent": "#E8907A",
+  "summary": "A YOLO model finds apples in drone photos and in selected video frames. A local dashboard shows each detection with its confidence and exports CSV and JSON. In these images an apple is often only 16 pixels wide.",
+  "heroImage": "agro-trio",
+  "heroCaption": "Real output of analyze_image.py on three test-split images: a box and a confidence for each detected apple. Images: Embrapa ADD256, CC BY-NC 4.0.",
+  "metrics": [
+    [
+      "0.850",
+      "mAP50 on the main test split"
+    ],
+    [
+      "0.712",
+      "mAP50 on an orchard plot it never saw"
+    ],
+    [
+      "2,425",
+      "labelled apples in 1,139 drone patches"
+    ],
+    [
+      "16 px",
+      "median width of one apple"
+    ]
+  ],
+  "links": [],
+  "sections": [
+    "introduction",
+    "features",
+    "technologies",
+    "how",
+    "er",
+    "results"
+  ],
+  "sectionTitles": {
+    "features": "What it does",
+    "er": "Data model",
+    "results": "What was measured, and what failed"
+  },
+  "features": [
+    {
+      "title": "Tiled detection",
+      "short": "Images of any size are cut into 256 px tiles with a 48 px overlap, and duplicate boxes are merged.",
+      "status": "implemented"
+    },
+    {
+      "title": "Local dashboard",
+      "short": "A Streamlit dashboard shows each detection with its confidence and exports CSV and JSON.",
+      "status": "implemented"
+    },
+    {
+      "title": "Quality gates",
+      "short": "An extra model is switched on only if it reaches macro F1 0.80 on data it never saw and beats a colour-only model by 0.05.",
+      "status": "implemented"
+    },
+    {
+      "title": "Off the drone",
+      "short": "The drone only captures media. Analysis runs on a separate computer, so no drone SDK is needed.",
+      "status": "implemented"
+    },
+    {
+      "title": "Traceable results",
+      "short": "Each result stores the weights file and its SHA-256, so a number can be tied to the exact model.",
+      "status": "implemented"
+    },
+    {
+      "title": "Privacy of uploads",
+      "short": "Uploaded files are kept only during the analysis; thresholds live in one config file.",
+      "status": "implemented"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Model",
+      "items": [
+        "Python 3.12",
+        "PyTorch",
+        "Ultralytics YOLO",
+        "scikit-learn"
+      ]
+    },
+    {
+      "group": "Imaging",
+      "items": [
+        "OpenCV"
+      ]
+    },
+    {
+      "group": "Interface",
+      "items": [
+        "Streamlit"
+      ]
+    },
+    {
+      "group": "Training",
+      "items": [
+        "Google Colab GPU"
+      ]
+    }
+  ],
+  "how": {
+    "summary": "From drone media to counted detections, in six steps.",
+    "flow": [
+      [
+        "Drone media",
+        "photos · video frames"
+      ],
+      [
+        "Validation",
+        "format · size · OpenCV"
+      ],
+      [
+        "YOLO detection",
+        "256 px tiles · overlap 48"
+      ],
+      [
+        "Quality gates",
+        "ripeness · symptoms"
+      ],
+      [
+        "Results",
+        "counts · JSON · CSV"
+      ],
+      [
+        "Dashboard",
+        "Streamlit, local"
+      ]
+    ],
+    "points": [
+      {
+        "title": "Training",
+        "text": "Training runs on a Colab GPU; the notebook fetches data and weights with checksum checks. The training images were taken from about 12 m, where an apple is about 16 px wide."
+      },
+      {
+        "title": "Gates, not guesses",
+        "text": "The ripeness and symptom models failed their gate test, so both are off and every apple is returned as recheck and unknown."
+      }
+    ]
+  },
+  "dataModel": {
+    "kind": "No database · every analysis writes one result file",
+    "entities": [
+      {
+        "id": "img",
+        "name": "Image",
+        "pos": [
+          0,
+          0
+        ],
+        "fields": [
+          "file",
+          "width · height"
+        ]
+      },
+      {
+        "id": "res",
+        "name": "AnalysisResult",
+        "pos": [
+          1,
+          0
+        ],
+        "fields": [
+          "schema_version · notes",
+          "summary: detected_apples",
+          "processing_seconds"
+        ],
+        "core": true
+      },
+      {
+        "id": "apple",
+        "name": "Apple",
+        "pos": [
+          2,
+          0
+        ],
+        "fields": [
+          "id · box [x0, y0, x1, y1]",
+          "detection_confidence",
+          "crop_pixels"
+        ]
+      },
+      {
+        "id": "ripe",
+        "name": "Ripeness",
+        "pos": [
+          3,
+          0
+        ],
+        "fields": [
+          "label",
+          "unripe / ripe / recheck",
+          "confidence (null if off)"
+        ]
+      },
+      {
+        "id": "set",
+        "name": "Settings",
+        "pos": [
+          0,
+          1
+        ],
+        "fields": [
+          "detection_confidence 0.25",
+          "tile 256 · overlap 48",
+          "merge_iou 0.5"
+        ]
+      },
+      {
+        "id": "model",
+        "name": "ModelRecord",
+        "pos": [
+          1,
+          1
+        ],
+        "fields": [
+          "weights: run-b.pt",
+          "sha256",
+          "enabled: true · false"
+        ]
+      },
+      {
+        "id": "report",
+        "name": "EvaluationReport",
+        "pos": [
+          2,
+          1
+        ],
+        "fields": [
+          "test set · labels",
+          "precision, recall, mAP50",
+          "rule met: yes · no"
+        ]
+      },
+      {
+        "id": "sym",
+        "name": "Symptom",
+        "pos": [
+          3,
+          1
+        ],
+        "fields": [
+          "label",
+          "healthy/symptom/unknown",
+          "confidence (null if off)"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "img",
+        "to": "res",
+        "label": "1 : 1"
+      },
+      {
+        "from": "res",
+        "to": "apple",
+        "label": "1 : N"
+      },
+      {
+        "from": "apple",
+        "to": "ripe",
+        "label": "1 : 1"
+      },
+      {
+        "from": "res",
+        "to": "model",
+        "label": "uses"
+      },
+      {
+        "from": "model",
+        "to": "report",
+        "label": "tested"
+      },
+      {
+        "from": "ripe",
+        "to": "sym",
+        "label": ""
+      }
+    ],
+    "notes": [
+      [
+        "Dataset",
+        "Embrapa ADD256: 1,139 annotated drone patches and 2,425 apples after duplicate labels are removed. Licence CC BY-NC 4.0."
+      ],
+      [
+        "Splits",
+        "A main test split, plus one orchard plot held out completely so the model is tested on a place it never saw."
+      ],
+      [
+        "Hand check",
+        "100 held-out patches were re-labelled by hand, because some apples in the dataset are unlabelled."
+      ],
+      [
+        "Traceable",
+        "Each result stores the weights file and its SHA-256."
+      ]
+    ]
+  },
+  "results": [
+    {
+      "challenge": "Counts stay honest",
+      "short": "Against hand counts the detector found 25.1% fewer apples (191 of 255), so the app says “detected apples”, never a fruit count or a yield."
+    },
+    {
+      "challenge": "No total for video",
+      "short": "On two real drone videos the same apple appears in many frames. Counting each apple once failed its test, so the app gives per-frame counts only."
+    },
+    {
+      "challenge": "Licences respected",
+      "short": "Code is AGPL-3.0 because it builds on Ultralytics YOLO. The dataset is non-commercial, so the trained models are treated as non-commercial too."
+    }
+  ]
+}

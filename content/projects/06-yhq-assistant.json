@@ -1,0 +1,312 @@
+{
+  "id": "yhq-assistant",
+  "order": 6,
+  "number": "06",
+  "group": "ai",
+  "title": "YHQ Assistant",
+  "subtitle": "Uzbek traffic rules, answered with the official text",
+  "kind": "AI project · retrieval · LLM fine-tuning",
+  "category": "AI project · retrieval · LLM fine-tuning",
+  "availability": "Working prototype · runs locally",
+  "status": "in-progress",
+  "accent": "#F0C56E",
+  "summary": "A chat assistant for Yo‘l harakati qoidalari (YHQ), the traffic rules of Uzbekistan. It takes a question in Uzbek, Korean or English, finds the matching clause and shows the official text word for word with its source. A model’s own answer is always labelled separately.",
+  "metrics": [
+    [
+      "191",
+      "clauses read from lex.uz"
+    ],
+    [
+      "204",
+      "road signs in the rule base"
+    ],
+    [
+      "3",
+      "question languages: Uzbek, Korean, English"
+    ],
+    [
+      "140",
+      "automated tests passing"
+    ]
+  ],
+  "links": [],
+  "sections": [
+    "introduction",
+    "features",
+    "technologies",
+    "how",
+    "er",
+    "results"
+  ],
+  "sectionTitles": {
+    "features": "What it does",
+    "er": "Data model",
+    "results": "What the results mean"
+  },
+  "features": [
+    {
+      "title": "Official text first",
+      "short": "The clause and its number come from the rules file, never from the model. If nothing matches, the model is not asked at all.",
+      "status": "implemented"
+    },
+    {
+      "title": "Hybrid retrieval",
+      "short": "Word search and bge-m3 embeddings are combined when the question is in Uzbek.",
+      "status": "implemented"
+    },
+    {
+      "title": "Three languages",
+      "short": "Korean and English questions are matched by meaning against the Uzbek original.",
+      "status": "implemented"
+    },
+    {
+      "title": "Works without a GPU",
+      "short": "Without a GPU the chat falls back to word search and says so.",
+      "status": "implemented"
+    },
+    {
+      "title": "Fine-tuned model",
+      "short": "Qwen2.5-1.5B with a LoRA adapter (r = 8), trained with TRL SFT; loss on the answer only.",
+      "status": "implemented"
+    },
+    {
+      "title": "Says when it doesn't know",
+      "short": "Some training questions have no answer in the text, so the model learns to say so.",
+      "status": "implemented"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Model",
+      "items": [
+        "Qwen2.5-1.5B",
+        "TRL SFT",
+        "PEFT LoRA",
+        "Google Colab GPU"
+      ]
+    },
+    {
+      "group": "Retrieval",
+      "items": [
+        "bge-m3 embeddings",
+        "Hybrid retrieval"
+      ]
+    },
+    {
+      "group": "Code and tests",
+      "items": [
+        "Python",
+        "pytest"
+      ]
+    }
+  ],
+  "how": {
+    "summary": "The rules come first; the model is the last and clearly labelled step.",
+    "flow": [
+      [
+        "lex.uz",
+        "resolution No. 172"
+      ],
+      [
+        "Rule parser",
+        "clauses · terms · signs"
+      ],
+      [
+        "Question",
+        "uz · ko · en"
+      ],
+      [
+        "Retrieval",
+        "words + meaning"
+      ],
+      [
+        "Official text",
+        "copied, with source"
+      ],
+      [
+        "Model answer",
+        "labelled separately"
+      ]
+    ],
+    "points": []
+  },
+  "dataModel": {
+    "kind": "No database · validated JSON and JSONL files",
+    "entities": [
+      {
+        "id": "doc",
+        "name": "RuleDocument",
+        "pos": [
+          0,
+          0
+        ],
+        "fields": [
+          "title · act · url",
+          "version",
+          "fetched"
+        ],
+        "core": true
+      },
+      {
+        "id": "ch",
+        "name": "Chapter (30)",
+        "pos": [
+          1,
+          0
+        ],
+        "fields": [
+          "number",
+          "title"
+        ]
+      },
+      {
+        "id": "cl",
+        "name": "Clause (191)",
+        "pos": [
+          2,
+          0
+        ],
+        "fields": [
+          "number",
+          "chapter",
+          "text"
+        ],
+        "core": true
+      },
+      {
+        "id": "df",
+        "name": "Definition (77)",
+        "pos": [
+          3,
+          0
+        ],
+        "fields": [
+          "term",
+          "definition",
+          "clause"
+        ]
+      },
+      {
+        "id": "sg",
+        "name": "SignGroup (7)",
+        "pos": [
+          0,
+          1
+        ],
+        "fields": [
+          "number",
+          "title",
+          "intro"
+        ]
+      },
+      {
+        "id": "sn",
+        "name": "Sign (204)",
+        "pos": [
+          1,
+          1
+        ],
+        "fields": [
+          "code · group",
+          "name",
+          "description"
+        ]
+      },
+      {
+        "id": "qa",
+        "name": "Question record",
+        "pos": [
+          2,
+          1
+        ],
+        "fields": [
+          "id · fact_id · lang",
+          "question · answer",
+          "source · reviewed"
+        ]
+      },
+      {
+        "id": "sp",
+        "name": "Train / eval",
+        "pos": [
+          3,
+          1
+        ],
+        "fields": [
+          "train.jsonl",
+          "eval.jsonl",
+          "split by fact_id"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "doc",
+        "to": "ch",
+        "label": "1 : N"
+      },
+      {
+        "from": "ch",
+        "to": "cl",
+        "label": "1 : N"
+      },
+      {
+        "from": "cl",
+        "to": "df",
+        "label": "1 : N"
+      },
+      {
+        "from": "doc",
+        "to": "sg",
+        "label": "1 : N"
+      },
+      {
+        "from": "sg",
+        "to": "sn",
+        "label": "1 : N"
+      },
+      {
+        "from": "cl",
+        "to": "qa",
+        "label": "1 : N"
+      },
+      {
+        "from": "qa",
+        "to": "sp",
+        "label": "fact_id"
+      }
+    ],
+    "notes": [
+      [
+        "Source",
+        "Cabinet of Ministers resolution No. 172 of 12 April 2022, read from lex.uz with its version date."
+      ],
+      [
+        "No leakage",
+        "Every question and translation of one fact stays on the same side of the split."
+      ],
+      [
+        "Validated",
+        "Each record is checked for its source, language and answer before it reaches training."
+      ],
+      [
+        "Gaps are caught",
+        "The parser warns when a clause number is missing from the sequence."
+      ]
+    ]
+  },
+  "results": [
+    {
+      "challenge": "What the score means",
+      "short": "With excerpts in the prompt the model learned to copy the right passage, not the rules. Without excerpts its score did not improve."
+    },
+    {
+      "challenge": "Machine translation rejected",
+      "short": "NLLB-200 600M got core terms wrong, so Korean and English questions are shown the Uzbek original."
+    },
+    {
+      "challenge": "Not legal advice",
+      "short": "It shows the rule and where it stands. Image questions from the driving exam are not covered yet."
+    }
+  ]
+}
