@@ -1,0 +1,436 @@
+{
+  "id": "woody",
+  "order": 2,
+  "number": "02",
+  "title": "Woody",
+  "subtitle": "Furniture E-Commerce Website",
+  "kind": "Full-stack e-commerce · REST + server-rendered admin",
+  "status": "implemented",
+  "statusNote": "Live at woody-shop.eastasia.cloudapp.azure.com: Docker behind Nginx with Let's Encrypt on an Azure VM, deployed by GitHub Actions with a health-check rollback (user brief, 2026-12-07).",
+  "verification": "Verified against the woody (Express API + EJS admin) and woody-react (storefront) repositories; deployment details from the user's brief (2026-12-07).",
+  "summary": "A furniture shop with two faces: an Express + EJS admin where the shop manages products and customers, and a React + Redux storefront where customers browse, build a basket and track orders.",
+  "overview": [
+    "Woody is a furniture e-commerce project built around one Express and TypeScript backend that serves two audiences.",
+    "The shop owner works in a server-rendered EJS admin to manage the catalogue and customers. Customers use a separate React storefront that talks to the same backend through a REST API."
+  ],
+  "purpose": "Practise building a complete product-oriented shop: a layered backend, two authentication models, image uploads and an order lifecycle, with a storefront on top.",
+  "heroImage": "woody-homepage",
+  "links": [
+    {
+      "label": "Live site",
+      "href": "https://woody-shop.eastasia.cloudapp.azure.com"
+    },
+    {
+      "label": "Backend repository",
+      "href": "https://github.com/khikmat64168-cyber/woody"
+    },
+    {
+      "label": "Frontend repository",
+      "href": "https://github.com/khikmat64168-cyber/woody-react"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Backend",
+      "items": [
+        "Node.js",
+        "Express",
+        "TypeScript",
+        "MongoDB Atlas",
+        "Mongoose",
+        "express-session + connect-mongodb-session",
+        "JWT",
+        "bcryptjs",
+        "Multer"
+      ]
+    },
+    {
+      "group": "Shop admin",
+      "items": [
+        "EJS",
+        "CSS",
+        "jQuery",
+        "Axios"
+      ]
+    },
+    {
+      "group": "Storefront",
+      "items": [
+        "React 18",
+        "TypeScript",
+        "Redux Toolkit",
+        "React Router",
+        "MUI",
+        "Swiper",
+        "Axios"
+      ]
+    },
+    {
+      "group": "Deployment",
+      "items": [
+        "Docker",
+        "Nginx",
+        "Let's Encrypt",
+        "GitHub Actions CI/CD",
+        "Azure VM",
+        "Health-check rollback"
+      ]
+    }
+  ],
+  "stackCorrections": [
+    "GSAP is listed in the backend package.json but no source file imports it, so it is not presented as part of the stack."
+  ],
+  "features": [
+    {
+      "title": "Shop admin (EJS)",
+      "text": "Server-rendered home, login and signup views for the shop owner, with session auth stored in MongoDB.",
+      "status": "implemented",
+      "short": "Server-rendered admin with session login.",
+      "inDeck": true
+    },
+    {
+      "title": "Product management",
+      "text": "Create products with up to five images and update them from the admin products view.",
+      "status": "implemented",
+      "short": "Create and edit products, up to five images.",
+      "inDeck": true
+    },
+    {
+      "title": "Customer management",
+      "text": "The admin users view lists customers and lets the shop change a customer's status.",
+      "status": "implemented",
+      "short": "Customer list and status changes.",
+      "inDeck": true
+    },
+    {
+      "title": "Furniture catalogue",
+      "text": "Collections (bed, sofa, armchair, table, chair, wardrobe, drawers), room categories and volume sizes.",
+      "status": "implemented",
+      "short": "Collections, rooms and volume sizes.",
+      "inDeck": true
+    },
+    {
+      "title": "Storefront browsing",
+      "text": "Product list with sorting, pagination, collection filter and search; product detail pages with view tracking.",
+      "status": "implemented",
+      "short": "Sorting, filters, search and product pages.",
+      "inDeck": true
+    },
+    {
+      "title": "Customer accounts",
+      "text": "Signup, login and logout with a JWT cookie; profile update with image upload.",
+      "status": "implemented",
+      "short": "JWT sign-up, login and profile.",
+      "inDeck": true
+    },
+    {
+      "title": "Basket & orders",
+      "text": "Basket persisted in localStorage; orders tracked through paused, processing and finished tabs.",
+      "status": "implemented",
+      "note": "No payment processing is implemented.",
+      "short": "Basket in localStorage; order tabs.",
+      "inDeck": true
+    },
+    {
+      "title": "Loyalty points",
+      "text": "Customers earn a point when an order moves from paused to processing.",
+      "status": "implemented",
+      "short": "A point when an order starts processing.",
+      "inDeck": true
+    }
+  ],
+  "architecture": {
+    "summary": "A layered Express application: routers hand requests to controllers, controllers call services, and services own the Mongoose models.",
+    "layers": [
+      {
+        "name": "Clients",
+        "detail": "Two front ends",
+        "items": [
+          "React storefront (Redux Toolkit) → REST",
+          "EJS shop admin → server-rendered"
+        ]
+      },
+      {
+        "name": "Routers",
+        "detail": "Express",
+        "items": [
+          "/admin — session-protected shop routes",
+          "/ — REST API for the storefront"
+        ]
+      },
+      {
+        "name": "Controllers",
+        "detail": "shop · client · product · order",
+        "items": [
+          "Auth checks: verifyShop, verifyAuth, retrieveAuth"
+        ]
+      },
+      {
+        "name": "Services",
+        "detail": "Business logic",
+        "items": [
+          "Auth, Client, Product, Order, View services"
+        ]
+      },
+      {
+        "name": "Data",
+        "detail": "MongoDB · Mongoose",
+        "items": [
+          "Client, Product, Order, OrderItem, View schemas",
+          "Multer uploads on disk"
+        ]
+      }
+    ]
+  },
+  "challenges": [
+    {
+      "challenge": "Two audiences, two auth models",
+      "solution": "The shop admin uses express-session persisted with connect-mongodb-session; the storefront uses a JWT in a cookie, checked by verifyAuth and the optional retrieveAuth.",
+      "short": "Sessions for the shop admin, JWT cookies for the storefront."
+    },
+    {
+      "challenge": "Product images",
+      "solution": "A reusable Multer uploader factory stores files per entity folder (products, members, clients) and limits product uploads to five images.",
+      "short": "One reusable Multer uploader per entity, at most five images per product."
+    },
+    {
+      "challenge": "Keeping the backend maintainable",
+      "solution": "Separated routers, controllers, services and schemas, with shared enums and types for products, orders and clients.",
+      "short": "Router → controller → service → model layers with shared types and errors."
+    }
+  ],
+  "improvements": [
+    "Set the storefront JWT cookie to httpOnly (it is currently readable from JavaScript).",
+    "Rename template-era identifiers such as the /client/restaurant route."
+  ],
+  "lessons": [
+    "[ADD WHAT YOU LEARNED BUILDING WOODY]"
+  ],
+  "accent": "#D6A06C",
+  "category": "Full-stack e-commerce · REST + server-rendered admin",
+  "audience": "A furniture shop that manages its own catalogue, and the customers who browse, order and track furniture.",
+  "problem": "A small shop needs a place to manage products and customers and a storefront for buyers — ideally on one backend instead of two systems.",
+  "why": "Practise building a complete product-oriented shop: a layered backend, two authentication models, image uploads and an order lifecycle, with a storefront on top.",
+  "screens": {
+    "user": [
+      {
+        "asset": "woody-popular",
+        "caption": "Homepage: popular furniture cards with view counts."
+      },
+      {
+        "asset": "woody-product-detail",
+        "caption": "Product detail: gallery, price, description and add-to-basket."
+      }
+    ],
+    "userText": "Customers browse by category, open a product, build a basket kept in localStorage, place orders and follow them in order tabs.",
+    "admin": [
+      {
+        "asset": "woody-admin-home",
+        "caption": "EJS shop admin: landing page."
+      },
+      {
+        "asset": "woody-auth-signup",
+        "caption": "Shop sign-up with a shop image upload."
+      },
+      {
+        "asset": "woody-auth-login",
+        "caption": "Shop login (session-based)."
+      },
+      {
+        "asset": "woody-admin-products",
+        "caption": "Product management"
+      }
+    ],
+    "adminText": "The shop owner signs up and logs in to a server-rendered EJS admin, creates products with up to five images, edits them and manages customers.",
+    "access": "Admin routes are protected by an express-session stored in MongoDB (connect-mongodb-session) and the verifyShop check; the storefront uses a JWT cookie."
+  },
+  "filtering": {
+    "asset": "woody-products",
+    "status": "implemented",
+    "points": [
+      "Category chips: All, Bed, Armchair, Sofa, Table, Chair, Wardrobe",
+      "Sort by New, Price or Views",
+      "Search box on the shop banner"
+    ]
+  },
+  "dataModel": {
+    "kind": "MongoDB · Mongoose — documents linked by ObjectId references",
+    "note": "Five schemas in src/schema.",
+    "entities": [
+      {
+        "id": "client",
+        "name": "Client",
+        "fields": [
+          "clientType: CLIENT · SHOP",
+          "clientNick · clientPhone",
+          "clientPoints · clientStatus"
+        ],
+        "core": true,
+        "pos": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "product",
+        "name": "Product",
+        "fields": [
+          "productCollection · productStatus",
+          "productPrice · productLeftCount",
+          "productImages (≤ 5)"
+        ],
+        "pos": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "order",
+        "name": "Order",
+        "fields": [
+          "clientId → Client",
+          "orderTotal · orderDelivery",
+          "orderStatus: PAUSE · PROCESS · DELIVERED · CANCELED"
+        ],
+        "pos": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "orderitem",
+        "name": "OrderItem",
+        "fields": [
+          "orderId → Order",
+          "productId → Product",
+          "itemQuantity · itemPrice"
+        ],
+        "pos": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "view",
+        "name": "View",
+        "fields": [
+          "clientId",
+          "viewRefId → Product"
+        ],
+        "pos": [
+          0,
+          1
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "from": "client",
+        "to": "order",
+        "label": "places"
+      },
+      {
+        "from": "order",
+        "to": "orderitem",
+        "label": "contains"
+      },
+      {
+        "from": "orderitem",
+        "to": "product",
+        "label": "refers to"
+      },
+      {
+        "from": "client",
+        "to": "view",
+        "label": "records"
+      }
+    ]
+  },
+  "backend": {
+    "summary": "One Express + TypeScript application in layers: routers hand requests to controllers, controllers call services, services own the Mongoose models.",
+    "routes": [
+      "/admin — /signup · /login · /logout · /check-me · /user/all · /user/edit · /product/all · /product/create · /product/:id",
+      "/ — /client/signup · /client/login · /client/detail · /client/update · /product/all · /product/:id · /order/create · /order/all · /order/update"
+    ],
+    "modules": [
+      "router",
+      "routerAdmin",
+      "shop · client · product · order controllers",
+      "Auth · Client · Product · Order · View services"
+    ],
+    "points": [
+      {
+        "title": "Two auth models",
+        "text": "Session cookies for the admin, JWT cookies for the storefront, checked by verifyShop, verifyAuth and retrieveAuth."
+      },
+      {
+        "title": "Uploads",
+        "text": "Multer stores product images on disk, at most five per product."
+      },
+      {
+        "title": "Order lifecycle",
+        "text": "PAUSE → PROCESS → DELIVERED or CANCELED; a client earns a loyalty point when an order moves from PAUSE to PROCESS."
+      },
+      {
+        "title": "Errors",
+        "text": "A shared Errors class with HTTP codes and messages keeps responses consistent across controllers."
+      },
+      {
+        "title": "Deployment",
+        "text": "The API and storefront run in Docker behind Nginx with Let's Encrypt TLS on an Azure VM. A push to `main` runs GitHub Actions, deploys, checks a health endpoint and rolls back if the check fails."
+      }
+    ],
+    "flow": [
+      [
+        "Clients",
+        "storefront · EJS admin"
+      ],
+      [
+        "Routers",
+        "/ and /admin"
+      ],
+      [
+        "Controllers",
+        "auth checks"
+      ],
+      [
+        "Services",
+        "business logic"
+      ],
+      [
+        "MongoDB",
+        "Mongoose"
+      ]
+    ]
+  },
+  "outcome": "Backend, EJS shop admin and React storefront are implemented and run locally. Deployment status is not confirmed.",
+  "deck": [
+    "intro",
+    "features",
+    "technologies",
+    "er",
+    "admin",
+    "filtering",
+    "lessons",
+    "backend"
+  ],
+  "headline": "One backend, two faces: a shop admin and a storefront.",
+  "featureImages": [
+    "woody-popular",
+    "woody-product-detail"
+  ],
+  "admin": {
+    "images": [
+      "woody-admin-home",
+      "woody-auth-signup",
+      "woody-auth-login"
+    ],
+    "points": [
+      "Shop sign-up and login",
+      "Create and edit products, up to five images",
+      "Customer list and status changes"
+    ],
+    "access": "Session stored in MongoDB; verifyShop protects every admin route."
+  },
+  "group": "product"
+}

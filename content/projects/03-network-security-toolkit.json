@@ -1,0 +1,463 @@
+{
+  "id": "network-security-toolkit",
+  "order": 3,
+  "number": "03",
+  "title": "Network Security Toolkit",
+  "shortTitle": "NST",
+  "subtitle": "Network monitoring & threat detection",
+  "kind": "Python security tooling · CLI + local web console",
+  "status": "implemented",
+  "statusNote": "The CLI toolkit is published on GitHub and the web console is live at scannetwork.io.",
+  "verification": "Baseline description supplied by you; feature status checked against the network-security-toolkit repository (README, CHANGELOG, pyproject.toml, src/nst, tests) and its git status.",
+  "summary": "A Python-based network security toolkit for real-time packet analysis, network monitoring, ARP/DNS spoofing detection, MAC flood detection, TLS inspection and suspicious traffic detection. Built with Scapy, AsyncIO and Rich, with a live web console for findings.",
+  "overview": [
+    "Network Security Toolkit (NST) is a Python-based network security monitoring and threat detection tool designed to analyse network traffic, identify suspicious activity and detect common network-level attacks in real time.",
+    "Built with Python, Scapy, AsyncIO and Rich, NST provides packet capture, traffic analysis, network anomaly detection and security monitoring through a command-line interface. A local web console for real-time visualisation is in progress.",
+    "The project focuses on practical network defence: helping security analysts monitor network activity, investigate suspicious behaviour and identify potential threats."
+  ],
+  "problem": "Attacks such as ARP poisoning, DNS spoofing and MAC flooding happen on the local network, below where most application-level tools look. NST gives an analyst a way to watch that layer, see suspicious events as they occur and inspect the evidence behind each one.",
+  "purpose": "Give security analysts a single `nst` command for watching local network traffic, detecting common LAN attacks and auditing TLS configurations.",
+  "heroImage": "nst-live-board",
+  "links": [
+    {
+      "label": "Live console",
+      "href": "https://scannetwork.io"
+    },
+    {
+      "label": "GitHub repository",
+      "href": "https://github.com/khikmat64168-cyber/network-security-toolkit"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Core",
+      "items": [
+        "Python 3.12+",
+        "Scapy",
+        "AsyncIO",
+        "Rich"
+      ]
+    },
+    {
+      "group": "Toolkit",
+      "items": [
+        "Click CLI",
+        "cryptography",
+        "PyYAML",
+        "pytest"
+      ]
+    },
+    {
+      "group": "Web console",
+      "items": [
+        "FastAPI",
+        "Uvicorn",
+        "WebSockets",
+        "React",
+        "TypeScript",
+        "Vite"
+      ]
+    }
+  ],
+  "stackNotes": [
+    "AsyncIO is used in the web console, where findings from the sniffer threads are streamed to the browser over WebSocket. The CLI capture loops run on Scapy sniff loops."
+  ],
+  "features": [
+    {
+      "title": "Packet capture",
+      "text": "Capture and inspect packets on any interface, with BPF filters and PCAP export.",
+      "status": "implemented",
+      "group": "monitoring",
+      "command": "nst sniff",
+      "short": "Live capture with BPF filters and PCAP export.",
+      "inDeck": true
+    },
+    {
+      "title": "Network monitoring",
+      "text": "Observe live traffic behaviour on a chosen interface.",
+      "status": "implemented",
+      "group": "monitoring",
+      "command": "nst dashboard",
+      "inDeck": false
+    },
+    {
+      "title": "Traffic analysis",
+      "text": "TCP, UDP, DNS and HTTP parsing with protocol breakdown, top talkers and top destination ports.",
+      "status": "implemented",
+      "group": "monitoring",
+      "command": "nst sniff",
+      "inDeck": false
+    },
+    {
+      "title": "Threat detection",
+      "text": "Flags port scanning, DNS tunnelling (abnormally long queries) and traffic to ports used by common RAT / C2 frameworks.",
+      "status": "implemented",
+      "group": "monitoring",
+      "command": "nst sniff",
+      "inDeck": false
+    },
+    {
+      "title": "Credential exposure detection",
+      "text": "Spots credentials sent in plaintext — HTTP Basic Auth, HTTP POST form fields, FTP USER/PASS. It does not decrypt encrypted traffic.",
+      "status": "implemented",
+      "group": "monitoring",
+      "command": "nst sniff",
+      "short": "Plaintext credentials in HTTP and FTP.",
+      "inDeck": true
+    },
+    {
+      "title": "ARP spoofing detection",
+      "text": "IP→MAC binding table seeded from the OS ARP cache, MAC-change alerts with gateway-aware severity, gratuitous ARP and combined MITM signals.",
+      "status": "implemented",
+      "group": "detection",
+      "command": "nst arp-watch",
+      "short": "IP→MAC binding table and MITM alerts.",
+      "inDeck": true
+    },
+    {
+      "title": "DNS spoofing detection",
+      "text": "Detects IP changes for known domains, unsolicited responses, zero-TTL answers and domains resolving to several IPs, with a trusted-domain allowlist.",
+      "status": "implemented",
+      "group": "detection",
+      "command": "nst dns-watch",
+      "short": "Unsolicited and conflicting DNS answers.",
+      "inDeck": true
+    },
+    {
+      "title": "MAC flood detection",
+      "text": "Sliding-window detection of bursts of unseen source MACs (CAM table overflow) and a critical alert at the tracked-MAC limit.",
+      "status": "implemented",
+      "group": "detection",
+      "command": "nst mac-watch",
+      "short": "Bursts of unseen source MACs.",
+      "inDeck": true
+    },
+    {
+      "title": "TLS inspection",
+      "text": "Checks expiry, self-signed certificates, hostname/SAN mismatch, weak protocol versions and ciphers, and weak public keys.",
+      "status": "implemented",
+      "group": "detection",
+      "command": "nst tls-scan",
+      "short": "Expiry, hostname, protocol and cipher checks.",
+      "inDeck": true
+    },
+    {
+      "title": "Terminal dashboard",
+      "text": "A full-screen, auto-refreshing Rich view of protocol share, top IPs, packet rate, recent packets and alerts.",
+      "status": "implemented",
+      "group": "interface",
+      "command": "nst dashboard",
+      "short": "Live Rich dashboard of traffic.",
+      "inDeck": true
+    },
+    {
+      "title": "HTML security reports",
+      "text": "Single-file HTML report with TLS findings and network interfaces, with optional country / ISP enrichment.",
+      "status": "implemented",
+      "group": "interface",
+      "command": "nst report",
+      "inDeck": false
+    },
+    {
+      "title": "Local web dashboard",
+      "text": "Loopback-only browser console to start and stop sensors, watch live findings and open each finding's evidence.",
+      "status": "in-progress",
+      "group": "interface",
+      "note": "Working locally; not yet committed to the public repository.",
+      "command": "nst web",
+      "short": "Loopback browser console for findings.",
+      "inDeck": true
+    },
+    {
+      "title": "Asynchronous processing",
+      "text": "AsyncIO event streaming from sensor threads to WebSocket clients in the web console.",
+      "status": "in-progress",
+      "group": "interface",
+      "inDeck": false
+    }
+  ],
+  "deepDive": [
+    {
+      "title": "Packet capture & traffic analysis",
+      "text": "`nst sniff` captures on any interface through Scapy, accepts BPF filters and can export to PCAP. A priority-based dispatcher parses TCP, UDP, DNS and HTTP, and the analyser keeps session statistics — protocol breakdown, top talkers and top destination ports — while checking for port scans, DNS tunnelling and suspicious ports."
+    },
+    {
+      "title": "ARP & DNS spoofing detection",
+      "text": "`nst arp-watch` seeds an IP→MAC table from the operating system's ARP cache and alerts when a binding changes, escalating severity when the gateway is involved. `nst dns-watch` tracks answers per domain and flags changed IPs, responses without a matching query, zero-TTL answers and domains resolving to several addresses."
+    },
+    {
+      "title": "MAC flood detection",
+      "text": "`nst mac-watch` watches for bursts of previously unseen source MACs inside a sliding window — the signature of a CAM-table overflow attack — and raises a critical alert when the tracked-MAC limit is reached."
+    },
+    {
+      "title": "TLS inspection & its limits",
+      "text": "`nst tls-scan` connects to the hosts you name and audits their certificates and protocol support. It reports problems instead of failing on invalid certificates, and exits non-zero on critical issues so it can run in scripts. It inspects connections it makes itself; it does not decrypt other traffic."
+    },
+    {
+      "title": "Terminal monitoring experience",
+      "text": "Every command reports through Rich: alert panels, session summaries and the full-screen `nst dashboard`. Each detector follows the same shape — a monitor that owns the sniff loop, a pure detector that turns packets into typed events, a table of observed state, an event log and an alert manager."
+    }
+  ],
+  "showcaseNote": "Screens show the in-progress local web console. Sensor states and findings are from local test sessions.",
+  "architecture": {
+    "summary": "A modular src/ package: shared core infrastructure, a capture layer, independent detectors that all follow one shape, and several ways to present results.",
+    "layers": [
+      {
+        "name": "Capture",
+        "detail": "sniffer/",
+        "items": [
+          "Interface discovery",
+          "Stoppable Scapy sniff loop",
+          "BPF filters · PCAP export"
+        ]
+      },
+      {
+        "name": "Analysis",
+        "detail": "analyzer/ and detector packages",
+        "items": [
+          "arp_detector/ · dns_detector/ · mac_detector/ · tls_inspector/",
+          "monitor → detector → table → events → alerts"
+        ]
+      },
+      {
+        "name": "Presentation",
+        "detail": "cli/ · dashboard/ · reporter/",
+        "items": [
+          "Click CLI with Rich output",
+          "Live terminal dashboard",
+          "HTML reports"
+        ]
+      },
+      {
+        "name": "Web console",
+        "detail": "web/ · frontend/ (in progress)",
+        "items": [
+          "FastAPI + WebSocket, loopback only",
+          "React + TypeScript UI"
+        ]
+      },
+      {
+        "name": "Core",
+        "detail": "core/ · config/",
+        "items": [
+          "Config discovery",
+          "Rotating logs",
+          "Typed exceptions"
+        ]
+      }
+    ]
+  },
+  "challenges": [
+    {
+      "challenge": "Monitors that would not stop on a quiet interface",
+      "solution": "Captures now run through a stoppable sniff loop, so every monitor exits immediately even when no packets arrive.",
+      "short": "A stoppable sniff loop: every monitor exits even when no packets arrive."
+    },
+    {
+      "challenge": "ARP cache seeding failed on macOS",
+      "solution": "Reverse DNS in `arp -a` exceeded the timeout and short MAC octets did not match; switched to `arp -an` with normalised MACs.",
+      "short": "Switched ARP seeding to `arp -an` with normalised MAC addresses."
+    },
+    {
+      "challenge": "Bridging sniffer threads and a browser",
+      "solution": "Sensor threads hand findings to asyncio queues that fan out to WebSocket clients, without touching the event loop directly.",
+      "short": "Thread-safe queues hand findings to asyncio and out over WebSocket."
+    },
+    {
+      "challenge": "A local console that is safe by default",
+      "solution": "Loopback-only bind, a per-launch token kept in the URL fragment, Host-header and WebSocket-origin checks, a strict CSP, and plaintext credentials redacted before they reach the browser.",
+      "short": "Loopback only, a per-launch token, Host and Origin checks, strict CSP."
+    }
+  ],
+  "limitations": [
+    "Capture commands need root / sudo; Linux and macOS only.",
+    "Credential detection only sees plaintext protocols.",
+    "DNS tunnelling detection is a length heuristic and can flag long but legitimate query names.",
+    "HTML reports currently cover TLS findings and interfaces, not detector findings."
+  ],
+  "future": [
+    {
+      "item": "Finish and publish the local web dashboard (`nst web`).",
+      "status": "in-progress"
+    },
+    {
+      "item": "Security reports that summarise detected events and findings.",
+      "status": "planned"
+    }
+  ],
+  "verifiedFacts": [
+    "479 test functions across 18 test modules (including uncommitted web-console tests).",
+    "Eleven Click subcommands."
+  ],
+  "accent": "#6CC79A",
+  "category": "Python security tooling · CLI + local web console",
+  "audience": "Security analysts and students who need to watch a local network, spot common LAN attacks and inspect the evidence.",
+  "why": "[ADD WHY YOU BUILT NST]",
+  "cli": {
+    "source": "nst --help (real output, trimmed)",
+    "commands": [
+      [
+        "sniff",
+        "Capture and analyse packets in real time"
+      ],
+      [
+        "arp-watch",
+        "Detect ARP spoofing and MITM attacks"
+      ],
+      [
+        "dns-watch",
+        "Detect DNS spoofing and cache poisoning"
+      ],
+      [
+        "mac-watch",
+        "Detect MAC flooding / CAM table overflow"
+      ],
+      [
+        "tls-scan",
+        "Inspect TLS certificates for security issues"
+      ],
+      [
+        "dashboard",
+        "Live traffic dashboard"
+      ],
+      [
+        "report",
+        "Generate an HTML security report"
+      ],
+      [
+        "web",
+        "Local browser dashboard (127.0.0.1 only)"
+      ]
+    ],
+    "note": "Capture subcommands require root / sudo. tls-scan, report, geoip and status do not."
+  },
+  "screens": {
+    "user": [
+      {
+        "asset": "nst-desktop-sensors",
+        "caption": "A later revision of the Live Board: sensors as rows (3 of 4 running) above the Findings Board."
+      },
+      {
+        "asset": "nst-mobile-dashboard",
+        "caption": "Phone width: Board / Traffic / Network navigation and the findings table."
+      },
+      {
+        "asset": "nst-mobile-finding",
+        "caption": "A finding opened on mobile: previous and new IP, sensor, time and evidence."
+      }
+    ],
+    "userText": "The analyst starts sensors from the CLI or the local console, watches findings arrive, filters them and opens one to read its evidence.",
+    "admin": [],
+    "adminText": "Not applicable. NST is a single-operator local tool; there are no user accounts to administer.",
+    "access": "The web console binds to 127.0.0.1, requires a per-launch token and rejects foreign Host headers."
+  },
+  "filtering": {
+    "asset": "nst-desktop-dashboard",
+    "status": "in-progress",
+    "points": [
+      "Severity filters on the Findings Board",
+      "Sensor filter and free-text search",
+      "NEW / SEEN status per finding",
+      "BPF capture filters on the CLI (nst sniff)"
+    ]
+  },
+  "dataModel": {
+    "kind": "No database — an event pipeline",
+    "note": "Findings are in-memory events; PCAP export and HTML reports are the persisted outputs.",
+    "flow": [
+      "Capture · Scapy sniff loop, BPF filter",
+      "Analysis · protocol parsing",
+      "Detectors · ARP · DNS · MAC · TLS",
+      "Events → alerts",
+      "Presentation · CLI, dashboard, report, web console"
+    ]
+  },
+  "backend": {
+    "summary": "A modular src/ package: shared core infrastructure, a capture layer, independent detectors that all follow one shape, and several ways to present results.",
+    "routes": [
+      "CLI · Click subcommands with Rich output",
+      "Web console · FastAPI + WebSocket on loopback (in progress)"
+    ],
+    "modules": [
+      "sniffer/",
+      "analyzer/",
+      "arp_detector/",
+      "dns_detector/",
+      "mac_detector/",
+      "tls_inspector/",
+      "dashboard/",
+      "reporter/",
+      "web/",
+      "core/"
+    ],
+    "points": [
+      {
+        "title": "One detector shape",
+        "text": "Every detector follows monitor → detector → table → events → alerts, so each can be tested alone."
+      },
+      {
+        "title": "Threads to browser",
+        "text": "AsyncIO bridges the sniffer threads to WebSocket clients in the web console."
+      },
+      {
+        "title": "Safe by default",
+        "text": "Loopback only, a per-launch token, Host-header checks and credential redaction before data reaches the browser."
+      },
+      {
+        "title": "Tests",
+        "text": "Unit and integration tests for every detector, run with pytest."
+      }
+    ],
+    "flow": [
+      [
+        "Capture",
+        "Scapy sniff · BPF"
+      ],
+      [
+        "Analysis",
+        "protocol parsing"
+      ],
+      [
+        "Detectors",
+        "ARP · DNS · MAC · TLS"
+      ],
+      [
+        "Events → alerts",
+        "one detector shape"
+      ],
+      [
+        "Outputs",
+        "CLI · dashboard · report · web"
+      ]
+    ]
+  },
+  "outcome": "The CLI toolkit (sniffing, detectors, TLS scan, HTML reports) is implemented and published. The local web console works locally but is not yet committed to the public repository.",
+  "deck": [
+    "intro",
+    "features",
+    "technologies",
+    "er",
+    "admin",
+    "filtering",
+    "lessons",
+    "backend"
+  ],
+  "headline": "Watching the local network layer that most tools never see.",
+  "admin": {
+    "title": "Admin page & traffic dashboard",
+    "images": [
+      "nst-traffic"
+    ],
+    "points": [
+      "Start and stop sensors; live findings with their evidence",
+      "Packets per second, with traffic findings marked on the chart",
+      "Protocol mix and top destination ports",
+      "Packets, captured bytes, rate, session time and interface at a glance"
+    ],
+    "access": "Binds to 127.0.0.1 and requires a per-launch token."
+  },
+  "sectionTitles": {
+    "er": "Event pipeline"
+  },
+  "group": "product"
+}

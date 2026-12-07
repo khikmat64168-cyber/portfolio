@@ -1,0 +1,185 @@
+{
+  "$comment": "Personal profile. Values in [BRACKETS] are placeholders: draft mode shows them as labelled slots, publish mode hides them. Updated 2026-12-07 from resume3 and Portfolio3; academic background beyond the M.S. is left out on purpose (user decision).",
+  "site": {
+    "mode": "publish",
+    "$modeComment": "draft = show labelled placeholders for missing images/text. publish = hide them.",
+    "title": "Khikmat Khamdamov — Full-Stack, AI & Cybersecurity Developer",
+    "language": "en",
+    "year": 2026,
+    "url": "https://icy-pond-01f18bd00.4.azurestaticapps.net",
+    "ogImage": "og-image.png"
+  },
+  "name": "Khikmat Khamdamov",
+  "shortName": "Khikmat",
+  "title": "Full-Stack, AI & Cybersecurity Developer",
+  "roles": [
+    "Full-Stack Developer",
+    "AI Engineering",
+    "Cybersecurity"
+  ],
+  "focusLine": [
+    "Full-stack",
+    "AI",
+    "Security"
+  ],
+  "headline": [
+    "Build it.",
+    "Make it smart.",
+    "Keep it secure."
+  ],
+  "intro": "I build complete software products, add AI that stays inside clear limits, and secure what I ship: from a live marketplace with a guarded AI assistant to a live network threat-detection console.",
+  "about": [
+    "I am a full-stack, AI and cybersecurity developer. I build complete products rather than isolated pieces of code: the data model, the API, the interface and the deployment. My main stack is TypeScript, Next.js, NestJS and MongoDB, with Python for AI and security tooling.",
+    "In AI I work on two fronts. LLM features with guardrails: a marketplace assistant that answers through read-only tools, and a traffic-rules assistant that shows the official text with its source. And computer vision: apple detection on drone images, pose analysis that never stores a face, and road-damage mapping from taxi dashcams.",
+    "In security I build detection and I design for defence: a live LAN threat-detection console for ARP and DNS spoofing, MAC flooding and TLS problems, server-side roles and ownership checks in every API, and regular practice on PortSwigger, Hack The Box and Dreamhack."
+  ],
+  "aboutHeadline": "Products end to end, with AI and security built in.",
+  "facts": [
+    {
+      "label": "Study",
+      "value": "M.S. in Cybersecurity",
+      "detail": "Joongbu University, South Korea",
+      "extra": "Practice: PortSwigger Web Security Academy · Hack The Box · Dreamhack"
+    },
+    {
+      "label": "CTF",
+      "value": "Dreamhack · MATT01",
+      "detail": "130+ web hacking and cryptography challenges solved"
+    },
+    {
+      "label": "Builds with",
+      "value": "TypeScript · Python",
+      "detail": "Next.js, NestJS, MongoDB, PyTorch, YOLO"
+    },
+    {
+      "label": "Languages",
+      "value": "English · Korean · Russian",
+      "detail": ""
+    },
+    {
+      "label": "Looking for",
+      "value": "Full-stack, software, AI and security engineering roles",
+      "detail": "Based in Seongnam-si, South Korea"
+    }
+  ],
+  "learningLoop": [
+    "Research",
+    "Implement",
+    "Test",
+    "Document",
+    "Improve"
+  ],
+  "portrait": "profile-portrait",
+  "contact": {
+    "email": {
+      "label": "Email",
+      "value": "khikmat64168@gmail.com",
+      "href": "mailto:khikmat64168@gmail.com"
+    },
+    "github": {
+      "label": "GitHub",
+      "value": "github.com/khikmat64168-cyber",
+      "href": "https://github.com/khikmat64168-cyber"
+    },
+    "linkedin": {
+      "label": "LinkedIn",
+      "value": "in/khikmat-khamdamov",
+      "href": "https://www.linkedin.com/in/khikmat-khamdamov-b68655229"
+    },
+    "dreamhack": {
+      "label": "Dreamhack",
+      "value": "MATT01",
+      "href": "https://dreamhack.io/users/97435/wargame"
+    }
+  },
+  "contactHeadline": "Have a challenging problem to solve?",
+  "contactText": "I'm open to full-stack, software, AI and security engineering roles, and to technically meaningful collaborations.",
+  "skills": [
+    {
+      "group": "Frontend",
+      "items": [
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Redux Toolkit",
+        "Apollo Client",
+        "MUI",
+        "Three.js · R3F"
+      ],
+      "evidence": "Oasis Space · Woody · NST console"
+    },
+    {
+      "group": "Backend",
+      "items": [
+        "Node.js",
+        "NestJS",
+        "Express",
+        "GraphQL",
+        "REST APIs",
+        "MongoDB · Mongoose",
+        "PostgreSQL",
+        "Python · FastAPI"
+      ],
+      "evidence": "Oasis Space · Woody · NST"
+    },
+    {
+      "group": "AI engineering",
+      "items": [
+        "LLM assistant on live data",
+        "OpenAI API",
+        "RAG · LoRA fine-tuning",
+        "Prompt-injection defences",
+        "YOLO detection",
+        "MediaPipe · RTMO pose",
+        "PyTorch · scikit-learn",
+        "Evaluation on unseen data"
+      ],
+      "evidence": "Oasis assistant · AgroVision · ClassVision · YHQ"
+    },
+    {
+      "group": "Security engineering",
+      "items": [
+        "Packet analysis · Scapy",
+        "ARP and DNS spoofing detection",
+        "TLS inspection",
+        "JWT · sessions · RBAC",
+        "Server-side ownership checks",
+        "SAST · secrets · dependency scans",
+        "Post-quantum hybrid encryption"
+      ],
+      "evidence": "NST · Oasis Space · Woody · DevSecOps · PQ-HE"
+    },
+    {
+      "group": "Delivery",
+      "items": [
+        "Docker",
+        "GitHub Actions",
+        "Nginx · Let's Encrypt",
+        "Azure",
+        "Coolify",
+        "Linux",
+        "Git · GitHub"
+      ],
+      "evidence": "Woody · Oasis Space CI · NST · this site"
+    }
+  ],
+  "approach": [
+    {
+      "title": "Full stack, end to end",
+      "text": "I design the data model, write the API and build the interface myself, so the pieces fit together."
+    },
+    {
+      "title": "AI inside clear limits",
+      "text": "Assistants answer through read-only tools, and vision models are measured on data they never saw before a number is published."
+    },
+    {
+      "title": "The server decides",
+      "text": "Roles, ownership and state changes are enforced in the API, not only hidden in the UI."
+    },
+    {
+      "title": "Learn by building",
+      "text": "Research a problem, implement it, test it, document it and keep improving it."
+    }
+  ],
+  "nick": "Matt"
+}

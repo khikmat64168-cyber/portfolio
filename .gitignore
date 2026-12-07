@@ -1,0 +1,31 @@
+# Allow-list: this folder also holds private material (resumes with a phone number, interview
+# prep, archives, plans). Everything is ignored unless listed below, so nothing private can be
+# committed by accident.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/DEPLOY.md
+!/package.json
+!/package-lock.json
+!/scripts/
+!/content/
+!/assets/
+!/design/
+!/portfolio-website/
+
+# Inside the allowed folders
+/content/archive/
+/assets/projects/uzbek-cafe/
+/assets/projects/matthewson-ai/
+/portfolio-website/dist/
+node_modules/
+.DS_Store
+
+# Secrets never belong in the repo
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*publishprofile*

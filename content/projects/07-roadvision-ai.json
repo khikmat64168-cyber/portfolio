@@ -1,0 +1,318 @@
+{
+  "id": "roadvision-ai",
+  "order": 7,
+  "number": "07",
+  "group": "ai",
+  "title": "RoadVision AI",
+  "subtitle": "Road damage, mapped by taxi dashcams",
+  "kind": "Computer vision · Geospatial AI · Smart transportation",
+  "category": "Computer vision · Geospatial AI · Smart transportation",
+  "availability": "Local",
+  "status": "implemented",
+  "accent": "#7CC6E6",
+  "summary": "Taxis already drive every street. RoadVision reads their recorded dashcam video, finds four classes of road damage, matches each finding to the GPS track and merges repeat sightings into one point on a city map for the maintenance team.",
+  "metricsNote": "Design scope",
+  "metrics": [
+    [
+      "4",
+      "road damage classes"
+    ],
+    [
+      "9",
+      "steps from dashcam to dashboard"
+    ],
+    [
+      "1",
+      "map point per damage, however many taxis pass it"
+    ],
+    [
+      "0",
+      "faces or plates kept in saved crops"
+    ]
+  ],
+  "links": [],
+  "sections": [
+    "introduction",
+    "features",
+    "technologies",
+    "how",
+    "er",
+    "results"
+  ],
+  "sectionTitles": {
+    "features": "Architecture",
+    "er": "Data model",
+    "results": "Design rules"
+  },
+  "features": [
+    {
+      "title": "Clean Architecture",
+      "short": "Domain rules know nothing about YOLO, FastAPI or PostGIS; the detector sits behind a port, so a model can be swapped.",
+      "status": "implemented"
+    },
+    {
+      "title": "Modular monolith",
+      "short": "One deployable backend with clear modules: ingestion, vision, geo, reporting. Modules talk through interfaces, not shared tables.",
+      "status": "implemented"
+    },
+    {
+      "title": "Event-driven processing",
+      "short": "Each step publishes an event: uploaded, detected, geotagged, merged. A failed step is retried alone, without re-reading the video.",
+      "status": "implemented"
+    }
+  ],
+  "stack": [
+    {
+      "group": "Vision",
+      "items": [
+        "Python 3.12",
+        "PyTorch",
+        "YOLO",
+        "OpenCV"
+      ]
+    },
+    {
+      "group": "Backend",
+      "items": [
+        "FastAPI",
+        "SQLAlchemy · Alembic",
+        "PostgreSQL · PostGIS"
+      ]
+    },
+    {
+      "group": "Dashboard",
+      "items": [
+        "React · TypeScript"
+      ]
+    }
+  ],
+  "how": {
+    "summary": "From a taxi's dashcam to one point on the city map, in nine steps.",
+    "flow": [
+      [
+        "Dashcam + GPS",
+        "taxi, logger"
+      ],
+      [
+        "Recorded data",
+        "video · GPS track"
+      ],
+      [
+        "Secure transfer",
+        "to the server"
+      ],
+      [
+        "Inference",
+        "OpenCV · YOLO"
+      ],
+      [
+        "GPS sync",
+        "frame time → position"
+      ],
+      [
+        "Geotagging",
+        "damage → coordinates"
+      ],
+      [
+        "Aggregation",
+        "duplicates merged"
+      ],
+      [
+        "Geo database",
+        "PostgreSQL + PostGIS"
+      ],
+      [
+        "Dashboard",
+        "React + TypeScript"
+      ]
+    ],
+    "points": []
+  },
+  "dataModel": {
+    "kind": "Schema design · PostgreSQL + PostGIS",
+    "entities": [
+      {
+        "id": "veh",
+        "name": "Vehicle",
+        "pos": [
+          0,
+          0
+        ],
+        "fields": [
+          "id (PK)",
+          "fleet_code",
+          "camera_profile"
+        ]
+      },
+      {
+        "id": "trip",
+        "name": "Trip",
+        "pos": [
+          1,
+          0
+        ],
+        "fields": [
+          "id (PK) · vehicle_id (FK)",
+          "started_at · ended_at",
+          "track: LineString"
+        ],
+        "core": true
+      },
+      {
+        "id": "vid",
+        "name": "VideoAsset",
+        "pos": [
+          2,
+          0
+        ],
+        "fields": [
+          "id (PK) · trip_id (FK)",
+          "sha256 · fps",
+          "clock_offset_ms"
+        ]
+      },
+      {
+        "id": "det",
+        "name": "Detection",
+        "pos": [
+          3,
+          0
+        ],
+        "fields": [
+          "id · video_id · site_id",
+          "class · confidence · box",
+          "position: Point"
+        ]
+      },
+      {
+        "id": "gps",
+        "name": "GpsPoint",
+        "pos": [
+          0,
+          1
+        ],
+        "fields": [
+          "trip_id (FK) · ts",
+          "geom: Point, 4326",
+          "speed · accuracy_m"
+        ]
+      },
+      {
+        "id": "ev",
+        "name": "ProcessingEvent",
+        "pos": [
+          1,
+          1
+        ],
+        "fields": [
+          "id (PK) · trip_id (FK)",
+          "type · payload",
+          "processed_at"
+        ]
+      },
+      {
+        "id": "st",
+        "name": "SiteStatus",
+        "pos": [
+          2,
+          1
+        ],
+        "fields": [
+          "id (PK) · site_id (FK)",
+          "status · changed_by",
+          "changed_at"
+        ]
+      },
+      {
+        "id": "site",
+        "name": "DamageSite",
+        "pos": [
+          3,
+          1
+        ],
+        "fields": [
+          "id (PK) · class",
+          "geom: Point (GiST)",
+          "sightings · last_seen"
+        ],
+        "core": true
+      }
+    ],
+    "relations": [
+      {
+        "from": "veh",
+        "to": "trip",
+        "label": "1 : N"
+      },
+      {
+        "from": "trip",
+        "to": "vid",
+        "label": "1 : N"
+      },
+      {
+        "from": "vid",
+        "to": "det",
+        "label": "1 : N"
+      },
+      {
+        "from": "trip",
+        "to": "ev",
+        "label": "1 : N"
+      },
+      {
+        "from": "det",
+        "to": "site",
+        "label": "N : 1"
+      },
+      {
+        "from": "site",
+        "to": "st",
+        "label": "1 : N"
+      }
+    ],
+    "notes": [
+      [
+        "GPS synchronization",
+        "A frame’s time is matched to the two nearest GPS points and its position is interpolated between them."
+      ],
+      [
+        "Duplicate aggregation",
+        "ST_DWithin finds an existing site of the same class nearby; a match adds a sighting instead of a new point."
+      ],
+      [
+        "Fast map queries",
+        "A GiST index on geom serves the dashboard’s viewport queries."
+      ],
+      [
+        "Traceable",
+        "Every point on the map leads back to its detections, their video and the moment in it."
+      ]
+    ]
+  },
+  "results": [
+    {
+      "challenge": "Privacy first",
+      "short": "Faces and number plates are blurred before a crop is saved. Raw video is deleted after processing."
+    },
+    {
+      "challenge": "Honest position",
+      "short": "Each point keeps its GPS accuracy, so a weak signal is shown as an area and not as an exact spot."
+    },
+    {
+      "challenge": "A person confirms",
+      "short": "A detection is a reason to inspect. The maintenance team sets the status."
+    },
+    {
+      "challenge": "Tested by place",
+      "short": "Train and test data are split by street and by trip, so the same road never appears in both."
+    },
+    {
+      "challenge": "Weather and light",
+      "short": "Rain, shadow and night are evaluated separately, because shadows look like cracks."
+    },
+    {
+      "challenge": "Secure transfer",
+      "short": "Uploads are encrypted and checked against a SHA-256 before processing starts."
+    }
+  ]
+}
