@@ -422,3 +422,20 @@ a.shot__frame:hover img { transform: scale(1.012); }
 .notfound { padding-block: clamp(80px, 12vw, 180px); }
 .notfound__code { font-family: var(--f-display); font-weight: 700; font-size: clamp(4rem, 2rem + 8vw, 9rem); line-height: 0.9; letter-spacing: -0.05em; color: var(--c-accent); margin: 0 0 16px; }
 .notfound__text { color: var(--c-muted); margin: 16px 0 32px; }
+
+/* ── Language switch and Korean pages (/ko/) ── */
+.nav__links .nav__lang { color: var(--c-accent-ink); border: 1px solid var(--c-line-strong); border-radius: 999px; padding: 6px 12px; letter-spacing: 0.04em; text-transform: none; }
+.nav__links .nav__lang span { color: var(--c-faint); }
+.nav__links .nav__lang::after { display: none; }
+.nav__links .nav__lang:hover { border-color: var(--c-accent); color: var(--c-accent); }
+@media (max-width: 760px) { .nav__links .nav__lang { align-self: flex-start; margin-top: 12px; border-bottom: 1px solid var(--c-line-strong); padding: 8px 14px; } }
+html:lang(ko) {
+  --f-display: 'Space Grotesk', 'Noto Sans KR', system-ui, sans-serif;
+  --f-body: 'Inter', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  --f-mono: 'IBM Plex Mono', 'Noto Sans KR', ui-monospace, Menlo, monospace;
+}
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
+/* Small caps-style labels are set in mono for Latin; with Hangul they read better in the body face. */
+html:lang(ko) :is(.label, .eyebrow, .nav__brand, .nav__links a, .ctf__table thead th, .work__group, .card__panel, .contact-list__label, .footer__focus, .sub__title, .cs-pager a span) { font-family: var(--f-body); letter-spacing: 0.02em; }
+html:lang(ko) :is(h1, h2, h3, .h2, .contact__title, .cs-cover__title) { letter-spacing: -0.02em; line-height: 1.25; }
+html:lang(ko) .hero__title { letter-spacing: -0.03em; line-height: 1.12; }

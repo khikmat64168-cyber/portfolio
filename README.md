@@ -15,6 +15,7 @@ content/
   profile.json          name, intro, about, skills, contact
   projects/*.json       one file per project (order enforced in scripts/lib/content.mjs)
   assets.json           every image: file, ratio, alt text, where it came from
+  i18n/ko.json          Korean text for the /ko/ pages, keyed by the exact English string
 design/tokens.json      colours and fonts
 assets/                 images
 scripts/
@@ -25,6 +26,12 @@ scripts/
   serve.mjs             local preview server
 portfolio-website/src/  styles, scripts, staticwebapp.config.json, Open Graph image
 ```
+
+## Two languages
+
+Every page is built twice: English at `/` and Korean at `/ko/` (for example `/ko/projects/woody/`). A switch in the top bar links each page to its counterpart, and the pages declare each other with `hreflang`.
+
+Korean text lives in `content/i18n/ko.json`. Each key is an English string exactly as it appears in `content/`, and its value is the Korean text. Names, code and stack terms have no entry and stay in English. When English text changes, its old key stops matching, so add the new string to `ko.json`. After `npm run site`, `build/ko-missing.json` lists every English string that the Korean pages still show.
 
 ## Run it locally
 

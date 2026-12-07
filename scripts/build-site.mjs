@@ -12,8 +12,23 @@ const DRAFT = content.mode !== 'publish';
 const SRC = path.join(ROOT, 'portfolio-website/src');
 const DIST = path.join(ROOT, 'portfolio-website/dist');
 
+// ---------------------------------------------------------------- language
+// English pages live at the root, Korean ones under /ko/. Korean text comes from content/i18n/ko.json,
+// keyed by the exact English string; anything without an entry (names, code, stack terms) stays as it is.
+const KO = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/i18n/ko.json'), 'utf8'));
+let LANG = 'en';
+let UP = ''; // from a page's language root back to the site root, where the assets live
+const MISSING = new Set();
+const tr = (s) => {
+  if (LANG !== 'ko' || typeof s !== 'string') return s;
+  if (Object.hasOwn(KO, s)) return KO[s];
+  if (/[A-Za-z]{2,}/.test(s) && !/[\uAC00-\uD7A3]/.test(s) && !/^(https?:|mailto:|\.\.?\/|\/)/.test(s)) MISSING.add(s);
+  return s;
+};
+
 // ---------------------------------------------------------------- helpers
-const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const raw = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s = '') => raw(tr(s));
 const md = (s = '') => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const isPh = (s) => typeof s === 'string' && /^\s*\[[^\]]+\]\s*$/.test(s);
 const cls = (...c) => c.filter(Boolean).join(' ');
@@ -52,10 +67,10 @@ function figure(key, { caption = '', base = '', eager = false, sizes = '100vw', 
   const cap = caption ? `<figcaption>${md(caption)}</figcaption>` : '';
   if (a.supplied) {
     usedAssets.add(a.path);
-    const src = base + a.path.split(path.sep).join('/');
+    const src = base + UP + a.path.split(path.sep).join('/');
     const alt = a.alt || (caption ? caption.replace(/[`*]/g, '') : a.label.replace(/^\[ADD |\]$/g, ''));
     const img = `<img src="${esc(src)}" alt="${esc(alt)}" width="${a.width}" height="${a.height}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" sizes="${sizes}">`;
-    return `<figure class="${cls('shot', className, fit && `shot--${fit}`)}"><a class="shot__frame" href="${esc(src)}" target="_blank" rel="noopener" aria-label="Open full-size image: ${esc(alt)}">${img}</a>${cap}</figure>`;
+    return `<figure class="${cls('shot', className, fit && `shot--${fit}`)}"><a class="shot__frame" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc('Open full-size image')}: ${esc(alt)}">${img}</a>${cap}</figure>`;
   }
   if (!DRAFT) return '';
   const [rw, rh] = a.ratio.split(':').map(Number);
@@ -66,17 +81,19 @@ const stackItems = (p) => (p.stack || []).flatMap((g) => g.items);
 const projectHref = (p, base) => `${base}projects/${p.id}/`;
 
 // ---------------------------------------------------------------- page shell
-function nav(base, current) {
+function nav(base, current, urlPath) {
   const links = [['About', `${base}#about`], ['Skills', `${base}#skills`], ['CTF', `${base}#ctf`], ['Projects', `${base}#work`], ['Contact', `${base}#contact`]];
+  const other = LANG === 'en' ? { code: 'ko', label: '한국어', href: `${base}ko/${urlPath}` } : { code: 'en', label: 'English', href: `${base}${UP}${urlPath}` };
   const initials = profile.name.split(' ').map((w) => w[0]).join('').slice(0, 2);
   return `<header class="nav" data-nav>
   <div class="nav__inner wrap">
-    <a class="nav__brand" href="${base}" aria-label="${esc(profile.name)} — home"><span class="mark" aria-hidden="true">${esc(initials)}</span><span class="nav__brandtext">${esc(profile.name)}<span class="nav__year"> · Portfolio ${profile.site.year}</span></span></a>
+    <a class="nav__brand" href="${base}" aria-label="${esc(profile.name)} — home"><span class="mark" aria-hidden="true">${esc(initials)}</span><span class="nav__brandtext">${esc(profile.name)}<span class="nav__year"> · ${esc('Portfolio')} ${profile.site.year}</span></span></a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
-      <span class="nav__toggle-label">Menu</span><span class="nav__toggle-bars" aria-hidden="true"></span>
+      <span class="nav__toggle-label">${esc('Menu')}</span><span class="nav__toggle-bars" aria-hidden="true"></span>
     </button>
-    <nav class="nav__links" id="nav-links" aria-label="Primary">
-      ${links.map(([l, h]) => `<a href="${h}" data-nav-link="${h.split('#')[1]}"${current === l ? ' aria-current="page"' : ''}>${l}</a>`).join('\n      ')}
+    <nav class="nav__links" id="nav-links" aria-label="${esc('Primary')}">
+      ${links.map(([l, h]) => `<a href="${h}" data-nav-link="${h.split('#')[1]}"${current === l ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('\n      ')}
+      <a class="nav__lang" href="${other.href}" hreflang="${other.code}" lang="${other.code}"><span aria-hidden="true">${LANG === 'en' ? 'EN' : 'KO'} / </span>${other.label}</a>
     </nav>
   </div>
 </header>`;
@@ -85,11 +102,11 @@ function nav(base, current) {
 function footer(base) {
   return `<footer class="footer">
   <div class="wrap footer__inner">
-    <p>© ${profile.site.year} ${esc(profile.name)}</p>
-    <nav aria-label="Footer">
-      <a href="${base}#about">About</a><a href="${base}#skills">Skills</a><a href="${base}#ctf">CTF</a><a href="${base}#work">Projects</a><a href="${base}#contact">Contact</a><a href="https://github.com/khikmat64168-cyber/portfolio" target="_blank" rel="noopener">Source on GitHub</a>
+    <p>© ${profile.site.year} ${esc(profile.name)}${LANG === 'ko' ? ` (${raw(profile.name)})` : ''}</p>
+    <nav aria-label="${esc('Footer')}">
+      ${[['About', 'about'], ['Skills', 'skills'], ['CTF', 'ctf'], ['Projects', 'work'], ['Contact', 'contact']].map(([l, id]) => `<a href="${base}#${id}">${esc(l)}</a>`).join('')}<a href="https://github.com/khikmat64168-cyber/portfolio" target="_blank" rel="noopener">${esc('Source on GitHub')}</a>
     </nav>
-    <p class="footer__focus">${profile.focusLine.map(esc).join(' · ')}</p>
+    <p class="footer__focus">${profile.focusLine.map((x) => esc(x)).join(' · ')}</p>
   </div>
 </footer>`;
 }
@@ -101,11 +118,14 @@ const abs = (p) => (SITE_URL ? `${SITE_URL}/${p.replace(/^\/+/, '')}` : '');
 
 function page({ title, description, base, body, current, bodyClass = '', urlPath = '', robots = '' }) {
   const desc = description.length > 200 ? `${description.slice(0, 197).replace(/\s+\S*$/, '')}…` : description;
-  const url = abs(urlPath);
+  const prefix = LANG === 'ko' ? 'ko/' : '';
+  const url = abs(prefix + urlPath);
+  const alt = SITE_URL && !robots ? ['en', 'ko'].map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(abs((l === 'ko' ? 'ko/' : '') + urlPath))}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${esc(abs(urlPath))}">` : '';
   const ogImage = profile.site.ogImage ? abs(profile.site.ogImage) : '';
   const social = SITE_URL ? `<link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(profile.name)}">
+<meta property="og:locale" content="${LANG === 'ko' ? 'ko_KR' : 'en_US'}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}">
@@ -118,7 +138,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">
 <meta name="twitter:description" content="${esc(desc)}">
 ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ''}` : '';
   return `<!doctype html>
-<html lang="${profile.site.language}">
+<html lang="${LANG === 'ko' ? 'ko' : profile.site.language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -129,18 +149,20 @@ ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ''}` : '';
 <meta name="theme-color" content="${tokens.color.ground}">
 ${DRAFT ? '<meta name="robots" content="noindex">' : robots ? `<meta name="robots" content="${robots}">` : ''}
 ${social}
-<link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
+${alt}
+<link rel="icon" href="${base}${UP}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${base}${UP}apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${tokens.font.web.googleFontsHref}">
-<link rel="stylesheet" href="${base}styles.css?v=${VER}">
-<script src="${base}boot.js?v=${VER}"></script>
-<script src="${base}site.js?v=${VER}" defer></script>
+<link rel="stylesheet" href="${tokens.font.web.googleFontsHref}">${LANG === 'ko' ? `
+<link rel="stylesheet" href="${KO_FONTS}">` : ''}
+<link rel="stylesheet" href="${base}${UP}styles.css?v=${VER}">
+<script src="${base}${UP}boot.js?v=${VER}"></script>
+<script src="${base}${UP}site.js?v=${VER}" defer></script>
 </head>
 <body class="${cls(DRAFT && 'is-draft', bodyClass)}">
-<a class="skip" href="#main">Skip to content</a>
-${nav(base, current)}
+<a class="skip" href="#main">${esc('Skip to content')}</a>
+${nav(base, current, urlPath)}
 <main id="main">
 ${body}
 </main>
@@ -169,7 +191,7 @@ const host = (href) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '
 
 /** Availability pill: green for something people can use now, outlined for local projects. */
 function availPill(p) {
-  if (liveLink(p)) return '<span class="pill pill--live">Live</span>';
+  if (liveLink(p)) return `<span class="pill pill--live">${esc('Live')}</span>`;
   const a = p.availability || '';
   const label = /prototype/i.test(a) ? 'Working prototype' : a.split(' · ').filter((x) => !/private/i.test(x)).join(' · ').replace(/runs locally/, 'local');
   return `<span class="${cls('pill', /prototype/i.test(a) ? 'pill--live' : 'pill--local')}">${esc(label || 'Local')}</span>`;
@@ -185,6 +207,7 @@ function thumb(p) {
 function home() {
   const base = '';
   const study = profile.facts.find((f) => f.label === 'Study');
+  const studyDetail = LANG === 'ko' ? esc(study.detail) : esc(study.detail.replace(', South Korea', ''));
   const contact = profile.contact;
   const ext = (h) => (h.startsWith('http') ? ' target="_blank" rel="noopener"' : '');
 
@@ -195,14 +218,14 @@ function home() {
     <p class="hero__name">${esc(profile.name)} <span>(${esc(profile.nick)})</span></p>
     <p class="hero__intro">${md(profile.intro)}</p>
     <div class="hero__actions">
-      <a class="btn btn--primary" href="#work">Explore my work</a>
-      <a class="btn btn--ghost" href="#contact">Contact me</a>
+      <a class="btn btn--primary" href="#work">${esc('Explore my work')}</a>
+      <a class="btn btn--ghost" href="#contact">${esc('Contact me')}</a>
     </div>
     <ol class="areas">
       ${profile.areas.map(([k, h, d], i) => `<li class="card card--hi"><span class="label">${String(i + 1).padStart(2, '0')} · ${esc(k)}</span><h2>${esc(h)}</h2><p>${esc(d)}</p></li>`).join('\n      ')}
     </ol>
   </div>
-  <aside class="hero__side" aria-label="Photo and availability">
+  <aside class="hero__side" aria-label="${esc('Photo and availability')}">
     ${profile.photo ? `<div class="photo">${figure(profile.photo, { eager: true, sizes: '(min-width: 1100px) 420px, 90vw' }).replace(/<a class="shot__frame"[^>]*>/, '<span class="shot__frame">').replace('</a>', '</span>')}</div>` : tiles(profile.tiles, 'tiles--2')}
     <div class="open">
       <span class="label">${esc(profile.openTo.label)}</span>
@@ -215,50 +238,50 @@ function home() {
 
   const [h1, h2, h3] = profile.aboutHeadline;
   const ids = [
-    ['Full name', `${profile.name} (${profile.nick})`],
+    ['Full name', LANG === 'ko' ? `${tr(profile.name)} (${profile.name}, ${profile.nick})` : `${profile.name} (${profile.nick})`],
     ['Based in', 'Seongnam-si, South Korea'],
-    ['Study', `${study.value}, ${study.detail.replace(', South Korea', '')}`],
+    ['Study', `${esc(study.value)}, ${studyDetail}`, '', true],
     ['GitHub', contact.github.value.replace('github.com/', ''), contact.github.href],
     ['LinkedIn', contact.linkedin.value, contact.linkedin.href],
     ['Dreamhack', contact.dreamhack.value, contact.dreamhack.href],
   ];
   const about = `<section class="section wrap" id="about" aria-labelledby="about-title">
-  <span class="eyebrow">About me</span>
+  <span class="eyebrow">${esc('About me')}</span>
   <div class="about">
     <div class="about__text">
       <h2 class="h2" id="about-title">${esc(h1)}<br>${esc(h2)}<em>${esc(h3)}</em></h2>
       ${profile.about.map((p) => `<p>${md(p)}</p>`).join('\n      ')}
-      <dl class="ids">${ids.map(([k, v, h]) => `<div class="card"><dt class="label">${esc(k)}</dt><dd>${h ? `<a href="${esc(h)}"${ext(h)}>${esc(v)}</a>` : esc(v)}</dd></div>`).join('')}</dl>
+      <dl class="ids">${ids.map(([k, v, h, html]) => `<div class="card"><dt class="label">${esc(k)}</dt><dd>${h ? `<a href="${raw(h)}"${ext(h)}>${raw(v)}</a>` : html ? v : esc(v)}</dd></div>`).join('')}</dl>
     </div>
     <div class="about__side">
       ${profile.photo ? tiles(profile.tiles, 'tiles--4 tiles--compact') : ''}
       <div class="card about__areas">
-      <h3 class="label">Three areas, one build</h3>
+      <h3 class="label">${esc('Three areas, one build')}</h3>
       ${profile.aboutAreas.map(([k, d, e]) => `<div class="area"><h4>${esc(k)}</h4><p>${esc(d)}</p><code>${esc(e)}</code></div>`).join('\n      ')}
-      <div class="area area--loop"><h3 class="label">How I work</h3><ol class="loop">${profile.learningLoop.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+      <div class="area area--loop"><h3 class="label">${esc('How I work')}</h3><ol class="loop">${profile.learningLoop.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
       </div>
     </div>
   </div>
 </section>`;
 
   const skills = `<section class="section wrap" id="skills" aria-labelledby="skills-title">
-  <span class="eyebrow">Skills</span>
+  <span class="eyebrow">${esc('Skills')}</span>
   <div class="section__head">
-    <h2 class="h2" id="skills-title">What I work with</h2>
-    <p class="section__note">Each group names where it shows up in the projects.</p>
+    <h2 class="h2" id="skills-title">${esc('What I work with')}</h2>
+    <p class="section__note">${esc('Each group names where it shows up in the projects.')}</p>
   </div>
   <div class="skills">
     ${profile.skills.map((g) => `<article class="card card--top">
       <h3 class="label">${esc(g.group)}</h3>
       <ul class="chips chips--col">${g.items.filter(shown).map((i) => `<li>${t(i)}</li>`).join('')}</ul>
-      <p class="evidence"><span class="label">Evidence</span>${esc(g.evidence)}</p>
+      <p class="evidence"><span class="label">${esc('Evidence')}</span>${esc(g.evidence)}</p>
     </article>`).join('\n    ')}
   </div>
 </section>`;
 
   const c = profile.ctf;
   const ctf = c ? `<section class="section wrap" id="ctf" aria-labelledby="ctf-title">
-  <span class="eyebrow">CTF &amp; wargame</span>
+  <span class="eyebrow">${esc('CTF & wargame')}</span>
   <div class="section__head">
     <h2 class="h2" id="ctf-title">${esc(c.title)}</h2>
     <p class="section__note"><span class="mono">${esc(c.note)}</span> <a class="ext" href="${esc(c.link.href)}" target="_blank" rel="noopener">${esc(c.link.label)}</a></p>
@@ -267,8 +290,8 @@ function home() {
     ${tiles(c.tiles, 'tiles--4')}
     <div class="card ctf__table">
       <table>
-        <caption class="visually-hidden">Dreamhack results by category</caption>
-        <thead><tr><th scope="col">Category</th><th scope="col">Solved</th><th scope="col">Points</th><th scope="col">Rank</th></tr></thead>
+        <caption class="visually-hidden">${esc('Dreamhack results by category')}</caption>
+        <thead><tr>${['Category', 'Solved', 'Points', 'Rank'].map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
         <tbody>${c.rows.map(([k, n, pts, r]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(n)}</td><td>${esc(pts)}</td><td>${esc(r)}</td></tr>`).join('')}</tbody>
       </table>
       <p class="muted small">${esc(c.caption)}</p>
@@ -287,21 +310,21 @@ function home() {
     return `<li class="${cls('pcard', p.theme === 'dark' && 'pcard--dark', (p.group || 'product') === 'product' ? 'pcard--prod' : 'pcard--ai')}">
       <div class="pcard__thumb">${thumb(p)}</div>
       <div class="pcard__body">
-        <span class="label">${esc(p.number)} · ${(p.group || 'product') === 'product' ? 'Product' : 'AI project'}</span>
+        <span class="label">${esc(p.number)} · ${esc((p.group || 'product') === 'product' ? 'Product' : 'AI project')}</span>
         <h3><a class="pcard__link" href="${projectHref(p, base)}">${esc(p.title)}</a></h3>
         <p>${esc(p.subtitle)}</p>
       </div>
-      <div class="pcard__foot">${availPill(p)}${live ? `<a class="pcard__url" href="${esc(live.href)}" target="_blank" rel="noopener">${esc(host(live.href))}</a>` : '<span class="pcard__more" aria-hidden="true">Case study →</span>'}</div>
+      <div class="pcard__foot">${availPill(p)}${live ? `<a class="pcard__url" href="${esc(live.href)}" target="_blank" rel="noopener">${esc(host(live.href))}</a>` : `<span class="pcard__more" aria-hidden="true">${esc('Case study')} →</span>`}</div>
     </li>`;
   };
   const groups = [['product', 'Products'], ['ai', 'AI projects']]
     .map(([g, label]) => [g, label, projects.filter((p) => (p.group || 'product') === g)])
     .filter(([, , list]) => list.length);
   const work = `<section class="section wrap" id="work" aria-labelledby="work-title">
-  <span class="eyebrow">Projects</span>
+  <span class="eyebrow">${esc('Projects')}</span>
   <div class="section__head">
-    <h2 class="h2" id="work-title">Selected work</h2>
-    <p class="section__note">Three live products, then four AI projects. Each card opens a case study.</p>
+    <h2 class="h2" id="work-title">${esc('Selected work')}</h2>
+    <p class="section__note">${esc('Three live products, then four AI projects. Each card opens a case study.')}</p>
   </div>
   ${groups.map(([g, label, list]) => `<h3 class="work__group">${esc(label)}</h3>
   <ol class="${cls('work', `work--${g}`)}">
@@ -310,8 +333,8 @@ function home() {
 </section>`;
 
   const approach = `<section class="section wrap" id="approach" aria-labelledby="approach-title">
-  <span class="eyebrow">Approach</span>
-  <div class="section__head"><h2 class="h2" id="approach-title">How I work</h2></div>
+  <span class="eyebrow">${esc('Approach')}</span>
+  <div class="section__head"><h2 class="h2" id="approach-title">${esc('How I work')}</h2></div>
   <ol class="lessons lessons--4">
     ${profile.approach.map((a, i) => `<li class="card"><span class="num">${String(i + 1).padStart(2, '0')}</span><h3>${esc(a.title)}</h3><p>${md(a.text)}</p></li>`).join('\n    ')}
   </ol>
@@ -320,18 +343,18 @@ function home() {
   const contactSec = `<section class="section wrap" id="contact" aria-labelledby="contact-title">
   <div class="contact">
     <div class="contact__main">
-      <span class="label">Contact</span>
+      <span class="label">${esc('Contact')}</span>
       <h2 class="contact__title" id="contact-title">${esc(profile.contactHeadline)}</h2>
       <p class="contact__text">${esc(profile.contactText)}</p>
-      ${contact.email.href ? `<a class="btn btn--primary" href="${esc(contact.email.href)}">Email me</a>` : ''}
+      ${contact.email.href ? `<a class="btn btn--primary" href="${esc(contact.email.href)}">${esc('Email me')}</a>` : ''}
     </div>
     ${contactList('contact__list')}
   </div>
 </section>`;
 
   return page({
-    title: profile.site.title,
-    description: `${profile.name} — ${profile.title}. ${profile.intro}`,
+    title: tr(profile.site.title),
+    description: `${tr(profile.name)} — ${tr(profile.title)}. ${tr(profile.intro)}`.replace(/\*\*|`/g, ''),
     base,
     body: [hero, about, skills, ctf, work, approach, contactSec].join('\n'),
     bodyClass: 'page-home',
@@ -373,12 +396,12 @@ function erSvg(dm) {
     const { x, y } = box[e.id];
     return `<g class="${cls('er__entity', e.core && 'is-core')}">
       <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10"/>
-      <text class="er__name" x="${x + 16}" y="${y + 27}">${esc(e.name)}</text>
+      <text class="er__name" x="${x + 16}" y="${y + 27}">${raw(e.name)}</text>
       <line class="er__rule" x1="${x}" y1="${y + 40}" x2="${x + bw}" y2="${y + 40}"/>
-      ${e.fields.map((f, i) => `<text class="er__field" x="${x + 16}" y="${y + 60 + i * lineH}">${esc(f)}</text>`).join('')}
+      ${e.fields.map((f, i) => `<text class="er__field" x="${x + 16}" y="${y + 60 + i * lineH}">${raw(f)}</text>`).join('')}
     </g>`;
   }).join('');
-  return `<div class="er" role="img" aria-label="Entity relationship diagram: ${esc(dm.entities.map((e) => e.name).join(', '))}">
+  return `<div class="er" role="img" aria-label="${esc('Entity relationship diagram')}: ${raw(dm.entities.map((e) => e.name).join(', '))}">
   <svg viewBox="-2 -2 ${W + 4} ${Hh + 4}" width="${W}" height="${Hh}" xmlns="http://www.w3.org/2000/svg"><g class="er__lines">${rels}</g>${boxes}</svg>
 </div>`;
 }
@@ -407,7 +430,7 @@ function erBlock(p, base) {
   const notes = (dm.notes || []).length ? `<div class="points-grid">${dm.notes.map(([h, x]) => `<article class="card"><h3>${esc(h)}</h3><p>${md(x)}</p></article>`).join('')}</div>` : '';
   if (img) {
     const names = dm.entities ? dm.entities.map((e) => e.name) : dm.flow || [];
-    return `${img}${names.length ? `<p class="muted small">${esc(dm.kind)}. Main entities: ${names.map(esc).join(' · ')}.</p>` : ''}${notes}`;
+    return `${img}${names.length ? `<p class="muted small">${esc(dm.kind)}. ${esc('Main entities')}: ${names.map((n) => raw(n)).join(' · ')}.</p>` : ''}${notes}`;
   }
   return `${dataBlock(p)}${notes}`;
 }
@@ -454,7 +477,7 @@ function caseStudy(p, i) {
     <div class="pills">${availPill(p)}</div>
     <p class="cs-cover__summary">${md(p.summary)}</p>
     ${links ? `<p class="cs-cover__links">${links}</p>` : ''}
-    ${live ? `<a class="site" href="${esc(live.href)}" target="_blank" rel="noopener"><span class="label">Live site</span><b>${esc(live.href.replace(/\/$/, ''))}</b></a>` : ''}
+    ${live ? `<a class="site" href="${esc(live.href)}" target="_blank" rel="noopener"><span class="label">${esc('Live site')}</span><b>${esc(live.href.replace(/\/$/, ''))}</b></a>` : ''}
   </div>
   ${hero ? `<div class="cs-cover__media">${hero}</div>` : metricsBlock(p, 'cs-cover__metrics')}
 </section>`;
@@ -464,19 +487,19 @@ function caseStudy(p, i) {
     const [title, render] = SECTION_DEFS[id];
     const html = render(p, base);
     if (!html) continue;
-    const label = p.sectionTitles?.[id] || (id === 'admin' && p.admin?.title) || title;
+    const label = tr(p.sectionTitles?.[id] || (id === 'admin' && p.admin?.title) || title);
     S.push({ id, title: label, html: section(id, S.length + 1, label, html) });
   }
 
-  const rail = `<nav class="cs-rail" aria-label="On this page"><ol>${S.map((s, k) => `<li><a href="#${s.id}" data-rail-link="${s.id}"><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.title)}</a></li>`).join('')}</ol></nav>`;
-  const pager = `<nav class="cs-pager wrap" aria-label="More projects">
-  ${prev ? `<a class="cs-pager__prev" href="${base}projects/${prev.id}/"><span>Previous</span>${esc(prev.title)}</a>` : '<span></span>'}
-  ${next ? `<a class="cs-pager__next" href="${base}projects/${next.id}/"><span>Next</span>${esc(next.title)}</a>` : `<a class="cs-pager__next" href="${base}#contact"><span>Next</span>Contact</a>`}
+  const rail = `<nav class="cs-rail" aria-label="${esc('On this page')}"><ol>${S.map((s, k) => `<li><a href="#${s.id}" data-rail-link="${s.id}"><span>${String(k + 1).padStart(2, '0')}</span>${esc(s.title)}</a></li>`).join('')}</ol></nav>`;
+  const pager = `<nav class="cs-pager wrap" aria-label="${esc('More projects')}">
+  ${prev ? `<a class="cs-pager__prev" href="${base}projects/${prev.id}/"><span>${esc('Previous')}</span>${esc(prev.title)}</a>` : '<span></span>'}
+  ${next ? `<a class="cs-pager__next" href="${base}projects/${next.id}/"><span>${esc('Next')}</span>${esc(next.title)}</a>` : `<a class="cs-pager__next" href="${base}#contact"><span>${esc('Next')}</span>${esc('Contact')}</a>`}
 </nav>`;
 
   return page({
-    title: `${p.title} — ${profile.name}`,
-    description: `${p.title}: ${p.subtitle}. ${p.summary}`,
+    title: `${tr(p.title)} — ${tr(profile.name)}`,
+    description: `${tr(p.title)}: ${tr(p.subtitle)}. ${tr(p.summary)}`.replace(/\*\*|`/g, ''),
     base,
     current: 'Projects',
     bodyClass: cls('page-case', p.theme === 'dark' && 'theme-dark'),
@@ -507,7 +530,7 @@ function intro(p) {
     ['Why I built it', shown(p.why) && t(p.why)],
   ].filter(([, v]) => v);
   // Projects with a hero image show their key numbers here; text-only covers already show them.
-  return `<dl class="intro">${rows.map(([k, v]) => `<div class="card"><dt class="label">${k}</dt><dd><p>${v}</p></dd></div>`).join('')}</dl>${p.heroImage ? metricsBlock(p) : ''}`;
+  return `<dl class="intro">${rows.map(([k, v]) => `<div class="card"><dt class="label">${esc(k)}</dt><dd><p>${v}</p></dd></div>`).join('')}</dl>${p.heroImage ? metricsBlock(p) : ''}`;
 }
 
 function stackBlock(p) {
@@ -521,19 +544,19 @@ function dataBlock(p) {
     return `<p class="lede">${esc(dm.kind)}.</p>${band(dm.flow.map((s) => { const [a, ...b] = s.split(' · '); return [a, b.join(' · ')]; }))}${dm.note ? `<p class="muted">${md(dm.note)}</p>` : ''}`;
   }
   const refs = dm.entities.some((e) => e.fields.some((f) => f.includes('→')));
-  return `<p class="lede">${esc(dm.kind)}.</p>${erSvg(dm)}${dm.note ? `<p class="muted">${md(dm.note)}${refs ? ' Arrows in field lists (→) are ObjectId references.' : ''}</p>` : ''}`;
+  return `<p class="lede">${esc(dm.kind)}.</p>${erSvg(dm)}${dm.note ? `<p class="muted">${md(dm.note)}${refs ? ` ${esc('Arrows in field lists (→) are ObjectId references.')}` : ''}</p>` : ''}`;
 }
 
 function adminBlock(p, base) {
   const a = p.admin;
   if (!a) return '';
-  return `<div class="split"><div class="card"><h3 class="label">What it covers</h3><ul class="ticks">${a.points.filter(shown).map((x) => `<li>${t(x)}</li>`).join('')}</ul></div>${shown(a.access) ? `<div class="darktile"><span class="label">Access control</span><p>${md(a.access)}</p></div>` : ''}</div>${gallery(a.images.map((k) => ({ asset: k, caption: '' })), base)}`;
+  return `<div class="split"><div class="card"><h3 class="label">${esc('What it covers')}</h3><ul class="ticks">${a.points.filter(shown).map((x) => `<li>${t(x)}</li>`).join('')}</ul></div>${shown(a.access) ? `<div class="darktile"><span class="label">${esc('Access control')}</span><p>${md(a.access)}</p></div>` : ''}</div>${gallery(a.images.map((k) => ({ asset: k, caption: '' })), base)}`;
 }
 
 function filteringBlock(p, base) {
   const f = p.filtering;
   if (!f) return '';
-  return `<div class="card"><h3 class="label">How it works</h3><ol class="steps">${f.points.filter(shown).map((x, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${t(x)}</li>`).join('')}</ol></div>${f.asset ? figure(f.asset, { base, className: 'shot--wide' }) : ''}`;
+  return `<div class="card"><h3 class="label">${esc('How it works')}</h3><ol class="steps">${f.points.filter(shown).map((x, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${t(x)}</li>`).join('')}</ol></div>${f.asset ? figure(f.asset, { base, className: 'shot--wide' }) : ''}`;
 }
 
 function challengesBlock(items = [], lessons = []) {
@@ -557,6 +580,8 @@ function band(steps) {
 }
 
 // ---------------------------------------------------------------- write
+// Korean pages add Noto Sans KR from Google Fonts, which the CSP already allows.
+const KO_FONTS = 'https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap';
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${tokens.color.accent}"/><text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="26" fill="#FFFFFF">KK</text></svg>`;
 
 const vars = `:root{
@@ -595,13 +620,25 @@ const VER = crypto.createHash('sha256').update(CSS).update(fs.readFileSync(path.
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
-fs.writeFileSync(path.join(DIST, 'index.html'), home());
-projects.forEach((p, i) => {
-  const dir = path.join(DIST, 'projects', p.id);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), caseStudy(p, i));
-});
+for (const lang of ['en', 'ko']) {
+  LANG = lang;
+  UP = lang === 'ko' ? '../' : '';
+  const root = lang === 'ko' ? path.join(DIST, 'ko') : DIST;
+  fs.mkdirSync(root, { recursive: true });
+  fs.writeFileSync(path.join(root, 'index.html'), home());
+  projects.forEach((p, i) => {
+    const dir = path.join(root, 'projects', p.id);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), caseStudy(p, i));
+  });
+}
+LANG = 'en';
+UP = '';
 fs.writeFileSync(path.join(DIST, '404.html'), notFound());
+if (MISSING.size) {
+  fs.writeFileSync(path.join(ROOT, 'build/ko-missing.json'), JSON.stringify([...MISSING], null, 1));
+  console.log(`info  ${MISSING.size} strings stay in English on the Korean pages, mostly names and stack terms (build/ko-missing.json)`);
+}
 fs.writeFileSync(path.join(DIST, 'styles.css'), CSS);
 for (const f of ['site.js', 'boot.js', 'staticwebapp.config.json', 'og-image.png', 'apple-touch-icon.png']) {
   if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(DIST, f));
@@ -609,7 +646,7 @@ for (const f of ['site.js', 'boot.js', 'staticwebapp.config.json', 'og-image.png
 fs.writeFileSync(path.join(DIST, 'favicon.svg'), favicon);
 
 // Crawlers: everything is public; the sitemap needs the absolute origin.
-const pages = ['', ...projects.map((p) => `projects/${p.id}/`)];
+const pages = ['', ...projects.map((p) => `projects/${p.id}/`)].flatMap((u) => [u, `ko/${u}`]);
 fs.writeFileSync(path.join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n${SITE_URL ? `\nSitemap: ${abs('sitemap.xml')}\n` : ''}`);
 if (SITE_URL) {
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -624,4 +661,4 @@ for (const rel of usedAssets) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(path.join(ROOT, rel), dest);
 }
-console.log(`ok    ${projects.length + 2} pages · ${usedAssets.size} images → portfolio-website/dist (mode=${content.mode}${SITE_URL ? `, ${SITE_URL}` : ', no SITE_URL'})`);
+console.log(`ok    ${2 * (projects.length + 1) + 1} pages · ${usedAssets.size} images → portfolio-website/dist (mode=${content.mode}${SITE_URL ? `, ${SITE_URL}` : ', no SITE_URL'})`);
