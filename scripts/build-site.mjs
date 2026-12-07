@@ -202,8 +202,8 @@ function home() {
       ${profile.areas.map(([k, h, d], i) => `<li class="card card--hi"><span class="label">${String(i + 1).padStart(2, '0')} · ${esc(k)}</span><h2>${esc(h)}</h2><p>${esc(d)}</p></li>`).join('\n      ')}
     </ol>
   </div>
-  <aside class="hero__side" aria-label="At a glance">
-    ${tiles(profile.tiles, 'tiles--2')}
+  <aside class="hero__side" aria-label="Photo and availability">
+    ${profile.photo ? `<div class="photo">${figure(profile.photo, { eager: true, sizes: '(min-width: 1100px) 420px, 90vw' }).replace(/<a class="shot__frame"[^>]*>/, '<span class="shot__frame">').replace('</a>', '</span>')}</div>` : tiles(profile.tiles, 'tiles--2')}
     <div class="open">
       <span class="label">${esc(profile.openTo.label)}</span>
       <b>${esc(profile.openTo.value)}</b>
@@ -230,10 +230,13 @@ function home() {
       ${profile.about.map((p) => `<p>${md(p)}</p>`).join('\n      ')}
       <dl class="ids">${ids.map(([k, v, h]) => `<div class="card"><dt class="label">${esc(k)}</dt><dd>${h ? `<a href="${esc(h)}"${ext(h)}>${esc(v)}</a>` : esc(v)}</dd></div>`).join('')}</dl>
     </div>
-    <div class="about__side card">
+    <div class="about__side">
+      ${profile.photo ? tiles(profile.tiles, 'tiles--4 tiles--compact') : ''}
+      <div class="card about__areas">
       <h3 class="label">Three areas, one build</h3>
       ${profile.aboutAreas.map(([k, d, e]) => `<div class="area"><h4>${esc(k)}</h4><p>${esc(d)}</p><code>${esc(e)}</code></div>`).join('\n      ')}
       <div class="area area--loop"><h3 class="label">How I work</h3><ol class="loop">${profile.learningLoop.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>
+      </div>
     </div>
   </div>
 </section>`;

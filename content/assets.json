@@ -1,6 +1,15 @@
 {
   "$comment": "Every image slot used by the website and the deck. Save a file at `file` (any of .png/.jpg/.jpeg/.webp with the same base name) and rebuild. `source` records where a supplied image came from.",
   "assets": {
+    "profile-photo": {
+      "group": "Profile",
+      "file": "assets/profile/portfolio-photo.jpg",
+      "ratio": "50:51",
+      "label": "[ADD PORTFOLIO PHOTO]",
+      "usage": "Website hero (as on the Portfolio 3 cover)",
+      "source": "Portfolio3/assets/portrait.png, the photo on the approved Portfolio 3 cover (2026-12-07). Not the resume photo.",
+      "alt": "Khikmat Khamdamov"
+    },
     "oasis-homepage": {
       "group": "01 Oasis Space",
       "file": "assets/projects/oasis-space/homepage.jpg",

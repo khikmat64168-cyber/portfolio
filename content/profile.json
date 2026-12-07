@@ -1,5 +1,5 @@
 {
-  "$comment": "Personal profile. Values in [BRACKETS] are placeholders: draft mode shows them as labelled slots, publish mode hides them. Updated 2026-12-07 from resume3 and Portfolio3; no portrait (user decision 2026-12-07); academic background beyond the M.S. is left out on purpose (user decision).",
+  "$comment": "Personal profile. Values in [BRACKETS] are placeholders: draft mode shows them as labelled slots, publish mode hides them. Updated 2026-12-07 from resume3 and Portfolio3; hero photo is the Portfolio 3 cover photo; the resume photo is never used (user decision 2026-12-07); academic background beyond the M.S. is left out on purpose (user decision).",
   "site": {
     "mode": "publish",
     "$modeComment": "draft = show labelled placeholders for missing images/text. publish = hide them.",
@@ -323,5 +323,6 @@
       "Took part, 30–31 May 2026"
     ],
     "caption": "The profile’s ranked total of 126 counts the four ranked categories; 8 more are in other categories."
-  }
+  },
+  "photo": "profile-photo"
 }
